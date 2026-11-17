@@ -2,9 +2,11 @@ package de.tu_dresden.inf.lat.evee.nemo;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
+import static org.junit.Assume.assumeTrue;
 
 import java.io.File;
 import java.util.HashSet;
+import org.junit.Before;
 import org.junit.Ignore;
 import org.junit.Test;
 import org.semanticweb.owlapi.apibinding.OWLManager;
@@ -22,7 +24,13 @@ import de.tu_dresden.inf.lat.evee.proofs.tools.evaluators.CorrectnessEvaluator;
 
 public class ProofTest {
 
-    private final String nemoExcecPath = System.getProperty("user.home") + "/nmo8";
+    // the path of the Nemo binary, e.g. mvn test -DskipTests=false -Dnemo.path=/path/to/nmo
+    private final String nemoExcecPath = System.getProperty("nemo.path");
+
+    @Before
+    public void requireNemo(){
+        assumeTrue("set -Dnemo.path to the Nemo binary to run these tests", nemoExcecPath != null);
+    }
 
     private final String [] taskFiles = {
         "task_disjoint.json",

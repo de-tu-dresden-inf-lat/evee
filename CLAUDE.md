@@ -82,6 +82,6 @@ Everything else builds on the generic interfaces in `evee-data`:
 ## External tools and dependencies
 
 - **SPASS** must be installed for the CAPI abduction plugin (`evee-protege-abduction-capi`). The plugin asks the user for the executable path the first time it runs.
-- **Nemo** must be installed for the Nemo proof generators, which were tested with Nemo 0.8.0.
+- **Nemo** must be installed for the Nemo proof generators, which were tested with Nemo 0.10.1. Their tests (`ProofTest`) need the path of the `nmo` binary as `-Dnemo.path=…` and are skipped without it.
 - **FamePlus, CAPI and LETHE** come in as Maven dependencies. LETHE's version is set by `LETHE.Version` in the root POM.
 - The untracked `LETHE-0.8/` and `lat-scala-dl-tools/` directories are separate git checkouts of upstream dependencies. They are not part of the Maven reactor; the build uses the published versions set by `LETHE.Version` and `LatScalaDlTools.Version`.

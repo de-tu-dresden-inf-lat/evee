@@ -129,7 +129,7 @@ Any Scala code of this repository was written for Scala version 2.12.6.
 
 The Protégé plugins were developed for and tested with Protégé version 5.6.9.
 
-The Nemo-based proof generators were tested with Nemo version 0.8.0.
+The Nemo-based proof generators were tested with Nemo version 0.10.1.
 
 On Windows, the Connection-Minimal Abduction solver was developed and tested with SPASS 3.5 for Windows.
 
