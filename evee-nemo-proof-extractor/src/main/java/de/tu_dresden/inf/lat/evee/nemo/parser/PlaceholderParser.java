@@ -57,8 +57,8 @@ public class PlaceholderParser {
 	private final OWLHelper owlHelper = OWLHelper.getInstance();
 	private final ParsingHelper parsingHelper = ParsingHelper.getInstance();
 
-	//all relevant triples of a proof to parse placeholders
-	private Set<List<String>> parsingBase;
+	//all relevant triples of a proof to parse placeholders, indexed by their subject
+	private Map<String, Set<List<String>>> parsingBase;
 	// 1:1 mapping of equivalent placholders. ie all repOf() and repOfProp() facts of proof
 	private Map<String,String> equivalentPlaceholders;
 
@@ -93,7 +93,7 @@ public class PlaceholderParser {
             }
         }
         
-        this.parsingBase = parsingBase;
+        this.parsingBase = indexBySubject(parsingBase);
 		this.equivalentPlaceholders = equiv;
 		clearCaches();
     }
@@ -360,14 +360,19 @@ public class PlaceholderParser {
 	}
 	
 	private Set<List<String>> getPlaceholderFacts(String placeholder){
-		return this.parsingBase.stream()
-		.filter(x -> x.get(0).equals(placeholder))
-		.collect(Collectors.toSet());
+		return new HashSet<>(this.parsingBase.getOrDefault(placeholder, Collections.emptySet()));
+	}
+
+	private static Map<String, Set<List<String>>> indexBySubject(Set<List<String>> triples){
+		Map<String, Set<List<String>>> index = new HashMap<>();
+		for (List<String> triple : triples)
+			index.computeIfAbsent(triple.get(0), subject -> new HashSet<>()).add(triple);
+		return index;
 	}
 	
 	//for manually setting parsingBase & equivalentPlaceholders i.e. for testing
 	public void setParsingBase(Set<List<String>> parsingBase){
-		this.parsingBase = new HashSet<>(parsingBase);
+		this.parsingBase = indexBySubject(parsingBase);
 		clearCaches();
 	}
 	
