@@ -1,6 +1,7 @@
 package de.tu_dresden.inf.lat.evee.nemo.parser;
 
 import java.util.List;
+import java.util.Set;
 
 import org.semanticweb.owlapi.model.OWLAxiom;
 import org.semanticweb.owlapi.model.OWLClassExpression;
@@ -40,6 +41,9 @@ abstract class AbstractAtomParser {
     }
 
     abstract public OWLAxiom toOwlAxiom(String axiom) throws ConceptTranslationError, ProofNotSupportedException;
+
+    /** the predicates whose atoms toOwlAxiom translates into axioms, as Nemo writes them (prefixes expanded) */
+    abstract public Set<String> getAxiomPredicates();
     
     public OWLSubClassOfAxiom getDefaultAxiom() {
         return this.defaultAxiom;

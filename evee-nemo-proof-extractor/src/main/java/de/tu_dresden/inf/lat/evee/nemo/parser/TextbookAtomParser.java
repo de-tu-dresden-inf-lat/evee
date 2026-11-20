@@ -34,6 +34,13 @@ public class TextbookAtomParser extends AbstractAtomParser{
     public TextbookAtomParser(){}
 
     @Override
+    public Set<String> getAxiomPredicates(){
+        Set<String> predicates = Sets.newHashSet(EQUIVALENCE_MAIN, SUBPROP, SUBPROP_DIR, SUB_CONJ_INF, SUB_EX_INF, SUP_EX_INF, TRIPLE);
+        predicates.addAll(subClassOfNames);
+        return predicates;
+    }
+
+    @Override
     public OWLAxiom toOwlAxiom(String atom) throws ProofNotSupportedException, ConceptTranslationError {
         String predName = parsingHelper.getPredicateName(atom);
         List<String> args = parsingHelper.getPredicateArguments(atom);
