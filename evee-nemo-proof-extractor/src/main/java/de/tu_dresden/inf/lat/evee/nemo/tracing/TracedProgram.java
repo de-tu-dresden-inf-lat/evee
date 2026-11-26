@@ -9,6 +9,8 @@ import java.util.Map;
 import java.util.Set;
 
 import de.tu_dresden.inf.lat.evee.nemo.parser.PlaceholderParser;
+import de.tu_dresden.inf.lat.evee.proofs.data.Inference;
+import de.tu_dresden.inf.lat.evee.proofs.interfaces.IInference;
 
 /**
  * A Nemo program extended by tracing rules: each rule with a head atom that translates into an axiom gets a tracing
@@ -100,6 +102,39 @@ public class TracedProgram {
         if (!bound.containsAll(traced.getVariables()))
             traced.getHead().forEach(atom -> body.add(Literal.positive(atom)));
         return new Rule(traced.getName(), List.of(new Atom(predicate, traced.getVariables())), body);
+    }
+
+    /**
+     * the instance of the traced rule for a fact of its tracing predicate: an inference for each head atom, with the
+     * positive body atoms as premises, all written as in a trace of Nemo, e.g. S(&lt;http://ex.org/A&gt;, _:11)
+     *
+     * @param values the terms of the fact as in a trace, see {@link TraceExport#toTraceTerm}
+     */
+    public List<IInference<String>> instantiate(String predicate, List<String> values) {
+        Rule traced = tracedRules.get(predicate);
+        if (traced == null)
+            throw new IllegalArgumentException("no tracing predicate: " + predicate);
+        List<String> variables = traced.getVariables();
+        if (variables.size() != values.size())
+            throw new IllegalArgumentException(predicate + " has " + variables.size() + " terms, not " + values);
+        Map<String, String> binding = new LinkedHashMap<>();
+        for (int i = 0; i < variables.size(); i++)
+            binding.put(variables.get(i), values.get(i));
+        List<String> premises = new ArrayList<>();
+        for (Atom atom : traced.getPositiveBodyAtoms())
+            premises.add(toTraceAtom(atom.replace(binding)));
+        List<IInference<String>> inferences = new ArrayList<>();
+        for (Atom atom : traced.getHead())
+            inferences.add(new Inference<>(toTraceAtom(atom.replace(binding)), traced.getName(), premises));
+        return inferences;
+    }
+
+    /** an atom without variables as Nemo writes it in a trace: predicate and constants expanded */
+    String toTraceAtom(Atom atom) {
+        List<String> terms = new ArrayList<>();
+        for (String term : atom.getTerms())
+            terms.add(program.expandConstant(term));
+        return program.expandPredicate(atom.getPredicate()) + "(" + String.join(", ", terms) + ")";
     }
 
     /** the predicates the program exports: the tracing predicates and those that the placeholders need */

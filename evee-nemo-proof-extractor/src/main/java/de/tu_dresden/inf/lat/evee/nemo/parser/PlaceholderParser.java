@@ -74,13 +74,19 @@ public class PlaceholderParser {
 	 * computes facts of input that are relevant for parsing placeholders 
 	 */
 	public void initParsingBase(List<IInference<String>> inferences){
+		initParsingBase(inferences.stream().map(IInference::getConclusion).collect(Collectors.toList()));
+	}
+
+	/*
+	 * computes the facts that are relevant for parsing placeholders, from facts as Nemo writes them in a trace,
+	 * e.g. TRIPLE(_:1, <http://www.w3.org/2002/07/owl#someValuesFrom>, <http://ex.org/A>)
+	 */
+	public void initParsingBase(Collection<String> facts){
 
         Set<List<String>> parsingBase = new HashSet<>();
         Map<String,String> equiv = new HashMap<>();
 
-        for(IInference<String> inf : inferences){
-            String conc = inf.getConclusion();
-
+        for(String conc : facts){
             if(!parsingHelper.containsPlaceholders(conc))
                 continue;
 

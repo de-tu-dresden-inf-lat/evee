@@ -4,8 +4,15 @@ import de.tu_dresden.inf.lat.evee.nemo.ECalculus;
 import de.tu_dresden.inf.lat.evee.nemo.NemoReasoner;
 import de.tu_dresden.inf.lat.evee.nemo.parser.ELKAtomParser;
 import de.tu_dresden.inf.lat.evee.nemo.parser.EnvelopeAtomParser;
+import de.tu_dresden.inf.lat.evee.nemo.parser.NemoProofParser;
 import de.tu_dresden.inf.lat.evee.nemo.parser.TextbookAtomParser;
+import de.tu_dresden.inf.lat.evee.proofs.interfaces.IInference;
+import de.tu_dresden.inf.lat.evee.proofs.tools.ProofTools;
 import org.junit.Test;
+import org.semanticweb.owlapi.apibinding.OWLManager;
+import org.semanticweb.owlapi.model.IRI;
+import org.semanticweb.owlapi.model.OWLAxiom;
+import org.semanticweb.owlapi.model.OWLDataFactory;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -150,7 +157,36 @@ public class TracedProgramTest {
                     assertEquals(calculus + " " + rule.getName() + ": " + fact, tracingAtom.getTerms().size(), fact.split(",").length);
             }
             assertNull(calculus + ": no instance of " + existentialRule.get(calculus), existentialRule.get(calculus));
+
+            // every instance translates into OWL, and A ⊑ C is derived
+            TraceExport export = TraceExport.read(traced, dir.resolve(calculus + "-traced"));
+            NemoProofParser parser = owlParser(calculus);
+            parser.initFacts(export.getFacts());
+            Set<OWLAxiom> conclusions = new HashSet<>();
+            for (IInference<String> inference : export.getInferences()) {
+                IInference<OWLAxiom> owl = parser.toInferenceOWL(inference);
+                if (owl != null && !ProofTools.ASSERTED_1.equals(owl.getRuleName()))
+                    conclusions.add(owl.getConclusion());
+            }
+            OWLDataFactory factory = OWLManager.getOWLDataFactory();
+            assertTrue(calculus + ": " + conclusions, conclusions.contains(factory.getOWLSubClassOfAxiom(
+                    factory.getOWLClass(IRI.create("http://ex.org/A")), factory.getOWLClass(IRI.create("http://ex.org/C")))));
         }
+    }
+
+    private static NemoProofParser owlParser(ECalculus calculus) {
+        NemoProofParser parser = new NemoProofParser();
+        switch (calculus) {
+            case ELK:
+                parser.setAtomParser(new ELKAtomParser());
+                break;
+            case ENVELOPE:
+                parser.setAtomParser(new EnvelopeAtomParser());
+                break;
+            default:
+                parser.setAtomParser(new TextbookAtomParser());
+        }
+        return parser;
     }
 
     private static TracedProgram tracedProgram(ECalculus calculus) throws IOException {
