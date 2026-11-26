@@ -143,8 +143,20 @@ public class NemoReasoner {
         return extended;
     }
 
+    /*
+     * the command that starts Nemo: a path with a directory, absolute or relative to the working directory, made
+     * absolute, since Nemo runs in the directory /; a bare name is looked up in the PATH
+     */
+    String nemoCommand() throws NemoExcecException {
+        if (nemoExecPath == null || nemoExecPath.isEmpty())
+            throw new NemoExcecException("no path to the NEMO executable. call setNemoExecPath()");
+        if (!nemoExecPath.contains(File.separator))
+            return nemoExecPath;
+        return new File(nemoExecPath).getAbsolutePath();
+    }
+
     private int runNemo(String importDir, String exportDir,String ruleFile, String traceFile, String axiom) throws NemoExcecException {
-        ProcessBuilder pb = new ProcessBuilder( "."+nemoExecPath, "-I", importDir, ruleFile, "--trace-output",
+        ProcessBuilder pb = new ProcessBuilder(nemoCommand(), "-I", importDir, ruleFile, "--trace-output",
                 traceFile, "--trace", axiom, "-D", exportDir).inheritIO();
 
         pb.directory(new File("/"));
