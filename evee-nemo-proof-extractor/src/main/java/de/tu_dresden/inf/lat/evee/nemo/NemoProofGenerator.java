@@ -3,50 +3,28 @@ package de.tu_dresden.inf.lat.evee.nemo;
 import de.tu_dresden.inf.lat.evee.nemo.parser.tools.OWLHelper;
 import org.semanticweb.owlapi.model.*;
 
-import de.tu_dresden.inf.lat.evee.nemo.parser.ELKAtomParser;
-import de.tu_dresden.inf.lat.evee.nemo.parser.EnvelopeAtomParser;
-import de.tu_dresden.inf.lat.evee.nemo.parser.TextbookAtomParser;
 import de.tu_dresden.inf.lat.evee.nemo.parser.exceptions.ConceptTranslationError;
-import de.tu_dresden.inf.lat.evee.nemo.parser.NemoProofParser;
 import de.tu_dresden.inf.lat.evee.proofs.data.exceptions.*;
 import de.tu_dresden.inf.lat.evee.proofs.interfaces.IProof;
-import de.tu_dresden.inf.lat.evee.proofs.interfaces.IProofGenerator;
 
-public class NemoProofGenerator implements IProofGenerator<OWLAxiom, OWLOntology>{
-
-    private NemoReasoner reasoner;
-    private NemoProofParser parser;
-    private ECalculus calculus = ECalculus.ENVELOPE;
+/**
+ * A proof from the trace of Nemo for the goal: one derivation, run on the STAR module of the ontology for the goal,
+ * and minimised for tree size within that derivation.
+ */
+public class NemoProofGenerator extends AbstractNemoProofGenerator {
 
     public NemoProofGenerator(OWLOntology ontology){
-        reasoner = new NemoReasoner(ontology);
-        parser = new NemoProofParser();
-        setCalculusParser(calculus);
+        super(ontology);
     }
 
     public NemoProofGenerator(){
-        parser = new NemoProofParser();
-        reasoner = new NemoReasoner();
-        setCalculusParser(calculus);
-    }
-
-    @Override
-    public void setOntology(OWLOntology ontology) {
-        reasoner.setOntology(ontology);
-    }
-
-    public void setCalculus(ECalculus calc){ 
-        this.calculus = calc;
-        setCalculusParser(calc);
-    }
-
-    public void setNemoExecPath(String path){
-        reasoner.setNemoExecPath(path);
+        super();
     }
 
     @Override
     public IProof<OWLAxiom> getProof(OWLAxiom axiom) throws ProofGenerationException {
-        //Extend the ontology with the top level concepts in the input axiom
+        reasoner.setOntology(extractModule(axiom));
+        //Extend the module with the top level concepts in the input axiom
         reasoner.setOptionalGoalExpressions(OWLHelper.getInstance().getTopLevelClassExpressions(axiom));
 
         String nemoAxiom = parser.axiomToNemoString(axiom);
@@ -68,57 +46,7 @@ public class NemoProofGenerator implements IProofGenerator<OWLAxiom, OWLOntology
         } catch (ConceptTranslationError e){
             throw new ProofGenerationException(e);
         }
-        
+
         return parsedProof;
-    }
-
-    @Override
-    public boolean supportsProof(OWLAxiom axiom) {
-        OWLSubClassOfAxiom subAxiom;
-        OWLClassExpression cls1;
-        OWLClassExpression cls2;
-
-        if (axiom instanceof OWLSubClassOfAxiom){
-            cls1 = ((OWLSubClassOfAxiom) axiom).getSubClass();
-            cls2 = ((OWLSubClassOfAxiom) axiom).getSuperClass();
-        }
-        else if (axiom.isOfType(AxiomType.EQUIVALENT_CLASSES)){
-            cls1 = ((OWLEquivalentClassesAxiom) axiom).getClassExpressionsAsList().get(0);
-            cls2 = ((OWLEquivalentClassesAxiom) axiom).getClassExpressionsAsList().get(1);
-        }
-        else
-            return false;
-
-        boolean subClassValid = cls1.isNamed();
-        boolean superClassValid = cls2.isNamed();
-
-        return subClassValid && superClassValid;
-    }
-    
-    @Override
-	public void cancel() {
-		// do nothing, assuming that NEMO is fast enough
-	}
-
-	@Override
-	public boolean successful() {
-		// return true, because we let NEMO run through to the end
-		return true;
-	}
-
-    private void setCalculusParser(ECalculus calc){
-        switch (calc) {
-            case ELK:
-                parser.setAtomParser(new ELKAtomParser());
-                break;
-            case TEXTBOOK:
-                parser.setAtomParser(new TextbookAtomParser());
-                break;
-            case ENVELOPE:
-                parser.setAtomParser(new EnvelopeAtomParser());
-                break;
-            default:
-                break;
-        }
     }
 }
