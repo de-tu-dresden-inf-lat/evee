@@ -36,7 +36,7 @@ public class NemoPathTest {
         assertEquals("nmo", reasoner.nemoCommand());
     }
 
-    @Test(expected = NemoExcecException.class)
+    @Test(expected = NemoExecException.class)
     public void missingPath() throws Exception {
         new NemoReasoner().nemoCommand();
     }

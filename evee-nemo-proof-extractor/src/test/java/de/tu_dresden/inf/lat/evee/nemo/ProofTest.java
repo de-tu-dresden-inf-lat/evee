@@ -25,11 +25,11 @@ import de.tu_dresden.inf.lat.evee.proofs.tools.evaluators.CorrectnessEvaluator;
 public class ProofTest {
 
     // the path of the Nemo binary, e.g. mvn test -DskipTests=false -Dnemo.path=/path/to/nmo
-    private final String nemoExcecPath = System.getProperty("nemo.path");
+    private final String nemoPath = System.getProperty("nemo.path");
 
     @Before
     public void requireNemo(){
-        assumeTrue("set -Dnemo.path to the Nemo binary to run these tests", nemoExcecPath != null);
+        assumeTrue("set -Dnemo.path to the Nemo binary to run these tests", nemoPath != null);
     }
 
     private final String [] taskFiles = {
@@ -162,7 +162,7 @@ public class ProofTest {
 
         NemoProofGenerator generator = new NemoProofGenerator(ontology);
         generator.setCalculus(calculus);
-        generator.setNemoExecPath(nemoExcecPath);
+        generator.setNemoExecPath(nemoPath);
 
         return generator.getProof(task.getConclusion());
     }

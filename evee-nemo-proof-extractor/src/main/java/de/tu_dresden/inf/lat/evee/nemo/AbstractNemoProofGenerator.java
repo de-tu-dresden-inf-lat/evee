@@ -1,5 +1,6 @@
 package de.tu_dresden.inf.lat.evee.nemo;
 
+import java.util.HashSet;
 import java.util.Set;
 
 import org.semanticweb.owlapi.apibinding.OWLManager;
@@ -12,22 +13,17 @@ import org.semanticweb.owlapi.model.OWLOntologyCreationException;
 import org.semanticweb.owlapi.model.OWLOntologyManager;
 import org.semanticweb.owlapi.model.OWLSubClassOfAxiom;
 
-import de.tu_dresden.inf.lat.evee.nemo.parser.ELKAtomParser;
-import de.tu_dresden.inf.lat.evee.nemo.parser.EnvelopeAtomParser;
 import de.tu_dresden.inf.lat.evee.nemo.parser.NemoProofParser;
-import de.tu_dresden.inf.lat.evee.nemo.parser.TextbookAtomParser;
+import de.tu_dresden.inf.lat.evee.nemo.parser.tools.OWLHelper;
 import de.tu_dresden.inf.lat.evee.proofs.data.exceptions.ProofGenerationException;
+import de.tu_dresden.inf.lat.evee.proofs.data.exceptions.ProofNotSupportedException;
 import de.tu_dresden.inf.lat.evee.proofs.interfaces.IProofGenerator;
 import uk.ac.manchester.cs.owlapi.modularity.ModuleType;
 import uk.ac.manchester.cs.owlapi.modularity.SyntacticLocalityModuleExtractor;
 
 /**
- * The common part of the proof generators that run Nemo: the ontology, the calculus with its atom parser, the path
- * of Nemo, the supported axioms, and the STAR module of the ontology for a goal, on which Nemo runs instead of the
- * whole ontology. Every justification of the goal is contained in the module.
- * <p>
- * The plugin for Protégé runs this code on OWL API 4, so it only uses methods whose signatures are the same in OWL
- * API 4 and 5.
+ * The common part of the proof generators that run Nemo on the STAR module of the ontology for the goal. Only uses
+ * OWL API methods that are the same in OWL API 4 and 5, since the Protégé plugin runs on OWL API 4.
  */
 public abstract class AbstractNemoProofGenerator implements IProofGenerator<OWLAxiom, OWLOntology> {
 
@@ -36,11 +32,12 @@ public abstract class AbstractNemoProofGenerator implements IProofGenerator<OWLA
     protected ECalculus calculus = ECalculus.ENVELOPE;
 
     private OWLOntology ontology;
-    // made for the ontology on the first goal, and kept until the ontology changes
+    // kept until the ontology changes
     private SyntacticLocalityModuleExtractor moduleExtractor;
+    private volatile boolean cancelled;
 
     protected AbstractNemoProofGenerator() {
-        setCalculusParser(calculus);
+        parser.setAtomParser(calculus.createAtomParser());
     }
 
     protected AbstractNemoProofGenerator(OWLOntology ontology) {
@@ -56,35 +53,11 @@ public abstract class AbstractNemoProofGenerator implements IProofGenerator<OWLA
 
     public void setCalculus(ECalculus calculus) {
         this.calculus = calculus;
-        setCalculusParser(calculus);
+        parser.setAtomParser(calculus.createAtomParser());
     }
 
     public void setNemoExecPath(String path) {
         reasoner.setNemoExecPath(path);
-    }
-
-    /**
-     * a new ontology, with its own manager, that contains the STAR module of the ontology for the signature of the
-     * goal; the ontology itself stays unchanged
-     */
-    protected OWLOntology extractModule(OWLAxiom goal) throws ProofGenerationException {
-        if (ontology == null)
-            throw new ProofGenerationException("no ontology. call setOntology()");
-        if (moduleExtractor == null)
-            moduleExtractor = new SyntacticLocalityModuleExtractor(OWLManager.createOWLOntologyManager(), ontology,
-                    ModuleType.STAR);
-        Set<OWLAxiom> module = moduleExtractor.extract(goal.getSignature());
-
-        OWLOntologyManager manager = OWLManager.createOWLOntologyManager();
-        try {
-            OWLOntology moduleOntology = manager.createOntology();
-            // one axiom at a time: the methods for sets of axioms differ between OWL API 4 and 5
-            for (OWLAxiom axiom : module)
-                manager.addAxiom(moduleOntology, axiom);
-            return moduleOntology;
-        } catch (OWLOntologyCreationException e) {
-            throw new ProofGenerationException(e);
-        }
     }
 
     /** subsumptions and equivalences between two class names */
@@ -105,30 +78,60 @@ public abstract class AbstractNemoProofGenerator implements IProofGenerator<OWLA
         return cls1.isNamed() && cls2.isNamed();
     }
 
+    /** stops Nemo; getProof then throws an exception */
     @Override
     public void cancel() {
-        // do nothing, assuming that NEMO is fast enough
+        cancelled = true;
+        reasoner.cancel();
     }
 
+    /** false if the last proof was cancelled */
     @Override
     public boolean successful() {
-        // return true, because we let NEMO run through to the end
-        return true;
+        return !cancelled;
     }
 
-    private void setCalculusParser(ECalculus calc) {
-        switch (calc) {
-            case ELK:
-                parser.setAtomParser(new ELKAtomParser());
-                break;
-            case TEXTBOOK:
-                parser.setAtomParser(new TextbookAtomParser());
-                break;
-            case ENVELOPE:
-                parser.setAtomParser(new EnvelopeAtomParser());
-                break;
-            default:
-                break;
+    /**
+     * to be called at the start of getProof: checks that the goal is supported, undoes an earlier cancel(), and
+     * returns the ontology for Nemo, which is a new ontology with the STAR module for the goal and the axioms of
+     * goalTautologies; the ontology itself stays unchanged
+     */
+    protected OWLOntology prepareProof(OWLAxiom goal) throws ProofGenerationException {
+        if (!supportsProof(goal))
+            throw new ProofNotSupportedException("Axiom type is not supported by this proof generator!");
+        if (ontology == null)
+            throw new ProofGenerationException("no ontology. call setOntology()");
+        cancelled = false;
+        reasoner.resetCancelled();
+
+        if (moduleExtractor == null)
+            moduleExtractor = new SyntacticLocalityModuleExtractor(OWLManager.createOWLOntologyManager(), ontology,
+                    ModuleType.STAR);
+        Set<OWLAxiom> axioms = new HashSet<>(moduleExtractor.extract(goal.getSignature()));
+        axioms.addAll(goalTautologies(goal));
+
+        OWLOntologyManager manager = OWLManager.createOWLOntologyManager();
+        try {
+            OWLOntology prepared = manager.createOntology();
+            // one at a time, since the methods for sets of axioms differ between OWL API 4 and 5
+            for (OWLAxiom axiom : axioms)
+                manager.addAxiom(prepared, axiom);
+            return prepared;
+        } catch (OWLOntologyCreationException e) {
+            throw new ProofGenerationException(e);
         }
+    }
+
+    /** X ⊑ X for the classes of the goal, without which the rules don't derive anything about them */
+    protected Set<OWLAxiom> goalTautologies(OWLAxiom goal) throws ProofGenerationException {
+        Set<OWLAxiom> axioms = new HashSet<>();
+        for (OWLClassExpression expression : OWLHelper.getInstance().getTopLevelClassExpressions(goal))
+            axioms.add(OWLHelper.getInstance().getOWLSubClassOfAxiom(expression, expression));
+        return axioms;
+    }
+
+    /** the ontology set by setOntology, or null */
+    protected OWLOntology getOntology() {
+        return ontology;
     }
 }

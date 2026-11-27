@@ -15,7 +15,7 @@ import de.tu_dresden.inf.lat.evee.nemo.parser.tools.ParsingHelper;
 import de.tu_dresden.inf.lat.evee.proofs.data.exceptions.ProofNotSupportedException;
 import de.tu_dresden.inf.lat.evee.proofs.interfaces.IInference;
 
-abstract class AbstractAtomParser {
+public abstract class AbstractAtomParser {
 
     protected final String TRIPLE = "TRIPLE";
     private final String

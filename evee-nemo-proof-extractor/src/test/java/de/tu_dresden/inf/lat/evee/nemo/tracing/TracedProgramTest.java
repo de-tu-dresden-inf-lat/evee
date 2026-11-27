@@ -1,21 +1,17 @@
 package de.tu_dresden.inf.lat.evee.nemo.tracing;
 
 import de.tu_dresden.inf.lat.evee.nemo.ECalculus;
-import de.tu_dresden.inf.lat.evee.nemo.NemoReasoner;
-import de.tu_dresden.inf.lat.evee.nemo.parser.ELKAtomParser;
-import de.tu_dresden.inf.lat.evee.nemo.parser.EnvelopeAtomParser;
 import de.tu_dresden.inf.lat.evee.nemo.parser.NemoProofParser;
-import de.tu_dresden.inf.lat.evee.nemo.parser.TextbookAtomParser;
 import de.tu_dresden.inf.lat.evee.proofs.interfaces.IInference;
 import de.tu_dresden.inf.lat.evee.proofs.tools.ProofTools;
 import org.junit.Test;
+import org.junit.rules.TemporaryFolder;
 import org.semanticweb.owlapi.apibinding.OWLManager;
 import org.semanticweb.owlapi.model.IRI;
 import org.semanticweb.owlapi.model.OWLAxiom;
 import org.semanticweb.owlapi.model.OWLDataFactory;
 
 import java.io.IOException;
-import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -27,6 +23,9 @@ import static org.junit.Assume.assumeTrue;
 
 /** Tracing rules are generated from the rule files of the calculi, and leave the results of the programs unchanged. */
 public class TracedProgramTest {
+
+    @org.junit.Rule
+    public final TemporaryFolder folder = new TemporaryFolder();
 
     private static final String NF = "http://rulewerk.semantic-web.org/normalForm/";
 
@@ -126,7 +125,7 @@ public class TracedProgramTest {
         existentialRule.put(ECalculus.ELK, "R_∃^+");
         existentialRule.put(ECalculus.ENVELOPE, "C4");
         existentialRule.put(ECalculus.TEXTBOOK, "CR5");
-        Path dir = Files.createTempDirectory("tracing");
+        Path dir = folder.newFolder().toPath();
         // A ⊑ ∃r.B, ∃r.(B ⊓ D) ⊑ C, B ⊑ D, so A ⊑ C; E and F are disjoint
         Files.write(dir.resolve("ont.ttl"), ("@prefix : <http://ex.org/> .\n"
                 + "@prefix owl: <http://www.w3.org/2002/07/owl#> .\n"
@@ -176,33 +175,12 @@ public class TracedProgramTest {
 
     private static NemoProofParser owlParser(ECalculus calculus) {
         NemoProofParser parser = new NemoProofParser();
-        switch (calculus) {
-            case ELK:
-                parser.setAtomParser(new ELKAtomParser());
-                break;
-            case ENVELOPE:
-                parser.setAtomParser(new EnvelopeAtomParser());
-                break;
-            default:
-                parser.setAtomParser(new TextbookAtomParser());
-        }
+        parser.setAtomParser(calculus.createAtomParser());
         return parser;
     }
 
     private static TracedProgram tracedProgram(ECalculus calculus) throws IOException {
-        String file = calculus.toString().toLowerCase() + ".rls";
-        try (InputStream in = NemoReasoner.class.getResourceAsStream(file)) {
-            assertNotNull(file, in);
-            RuleProgram program = RuleProgram.parse(new String(in.readAllBytes(), StandardCharsets.UTF_8));
-            switch (calculus) {
-                case ELK:
-                    return new TracedProgram(program, new ELKAtomParser().getAxiomPredicates());
-                case ENVELOPE:
-                    return new TracedProgram(program, new EnvelopeAtomParser().getAxiomPredicates());
-                default:
-                    return new TracedProgram(program, new TextbookAtomParser().getAxiomPredicates());
-            }
-        }
+        return new TracedProgram(RuleProgram.parse(calculus.getRules()), calculus.createAtomParser().getAxiomPredicates());
     }
 
     /** the facts of mainSubClassOf */

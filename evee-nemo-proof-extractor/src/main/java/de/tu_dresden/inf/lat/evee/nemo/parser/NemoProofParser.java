@@ -3,19 +3,23 @@ package de.tu_dresden.inf.lat.evee.nemo.parser;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import de.tu_dresden.inf.lat.evee.proofs.data.exceptions.ProofGenerationException;
 import de.tu_dresden.inf.lat.evee.proofs.data.exceptions.ProofNotSupportedException;
 
 import org.semanticweb.owlapi.model.*;
 
 import de.tu_dresden.inf.lat.evee.nemo.parser.exceptions.ConceptTranslationError;
+import de.tu_dresden.inf.lat.evee.nemo.tracing.TraceExport;
 import de.tu_dresden.inf.lat.evee.proofs.data.Inference;
 import de.tu_dresden.inf.lat.evee.proofs.data.Proof;
 import de.tu_dresden.inf.lat.evee.proofs.interfaces.IInference;
 import de.tu_dresden.inf.lat.evee.proofs.interfaces.IProof;
 import de.tu_dresden.inf.lat.evee.proofs.tools.MinimalProofExtractor;
+import de.tu_dresden.inf.lat.evee.proofs.tools.ProofTools;
 import de.tu_dresden.inf.lat.evee.proofs.tools.measures.TreeSizeMeasure;
 
 public class NemoProofParser {
@@ -83,6 +87,23 @@ public class NemoProofParser {
         }
 
         return mininmizeProof(proof);
+    }
+
+    /*
+     * parses the inferences of an export to a derivation structure with the goal as final conclusion; atoms that
+     * parse to the same axioms give one inference, and the axioms in notAsserted get no inference without premises
+     */
+    public IProof<OWLAxiom> toDerivationStructureOWL(TraceExport export, OWLAxiom goal, Set<OWLAxiom> notAsserted)
+            throws ProofNotSupportedException, ConceptTranslationError {
+        initFacts(export.getFacts());
+        Set<IInference<OWLAxiom>> inferences = new LinkedHashSet<>();
+        for (IInference<String> infStr : export.getInferences()) {
+            IInference<OWLAxiom> inference = toInferenceOWL(infStr);
+            if (inference != null && !(ProofTools.ASSERTED_1.equals(inference.getRuleName())
+                    && notAsserted.contains(inference.getConclusion())))
+                inferences.add(inference);
+        }
+        return new Proof<>(goal.getAxiomWithoutAnnotations(), new ArrayList<>(inferences));
     }
 
     /*

@@ -1,25 +1,17 @@
 package de.tu_dresden.inf.lat.evee.nemo;
 
-import org.junit.Test;
+import static org.junit.Assert.assertFalse;
 
-import java.io.File;
 import java.io.IOException;
 
-import static org.junit.Assert.assertTrue;
+import org.junit.Test;
 
-/** The rule files of all calculi are found in the package of NemoReasoner, where the Protégé plugin embeds them. */
+/** The rule files of all calculi are found in the package of ECalculus, where the Protégé plugin embeds them. */
 public class RuleFileTest {
 
     @Test
     public void ruleFilesOfAllCalculi() throws IOException {
-        NemoReasoner reasoner = new NemoReasoner();
-        for (ECalculus calculus : ECalculus.values()) {
-            File ruleFile = reasoner.prepareRuleFile(reasoner.getRuleFileName(calculus));
-            try {
-                assertTrue(calculus + ": " + ruleFile, ruleFile.length() > 0);
-            } finally {
-                ruleFile.delete();
-            }
-        }
+        for (ECalculus calculus : ECalculus.values())
+            assertFalse(calculus.toString(), calculus.getRules().isEmpty());
     }
 }

@@ -24,7 +24,7 @@ import de.tu_dresden.inf.lat.evee.proofs.interfaces.IInference;
 import de.tu_dresden.inf.lat.evee.proofs.interfaces.IProof;
 import de.tu_dresden.inf.lat.evee.proofs.tools.ProofTools;
 
-/** The Nemo proof generators run Nemo on the STAR module of the ontology for the goal. */
+/** The Nemo proof generators run Nemo on the STAR module of the ontology for the goal, plus X ⊑ X for its classes. */
 public class ModuleTest {
 
     private final OWLDataFactory factory = OWLManager.getOWLDataFactory();
@@ -57,9 +57,12 @@ public class ModuleTest {
         Set<OWLAxiom> before = new HashSet<>(ontology.getAxioms());
         NemoProofGenerator generator = new NemoProofGenerator(ontology);
 
-        OWLOntology module = generator.extractModule(goal);
+        OWLOntology module = generator.prepareProof(goal);
 
-        assertEquals(needed, module.getAxioms());
+        Set<OWLAxiom> expected = new HashSet<>(needed);
+        expected.add(factory.getOWLSubClassOfAxiom(a, a));
+        expected.add(factory.getOWLSubClassOfAxiom(c, c));
+        assertEquals(expected, module.getAxioms());
         assertNotSame(ontology.getOWLOntologyManager(), module.getOWLOntologyManager());
         assertEquals(before, ontology.getAxioms());
         assertEquals(1, ontology.getOWLOntologyManager().getOntologies().size());
@@ -69,7 +72,7 @@ public class ModuleTest {
     @Test
     public void newOntology() throws Exception {
         NemoProofGenerator generator = new NemoProofGenerator(ontology);
-        generator.extractModule(goal);
+        generator.prepareProof(goal);
 
         OWLOntologyManager manager = OWLManager.createOWLOntologyManager();
         OWLOntology other = manager.createOntology();
@@ -77,8 +80,9 @@ public class ModuleTest {
         manager.addAxiom(other, factory.getOWLSubClassOfAxiom(d, e));
         generator.setOntology(other);
 
-        assertEquals(new HashSet<>(Arrays.asList(factory.getOWLSubClassOfAxiom(a, c))),
-                generator.extractModule(goal).getAxioms());
+        assertEquals(new HashSet<>(Arrays.asList(factory.getOWLSubClassOfAxiom(a, c),
+                factory.getOWLSubClassOfAxiom(a, a), factory.getOWLSubClassOfAxiom(c, c))),
+                generator.prepareProof(goal).getAxioms());
     }
 
     /** with -Dnemo.path: the proof uses only axioms of the module, for each calculus */

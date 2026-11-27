@@ -8,6 +8,7 @@ import de.tu_dresden.inf.lat.evee.proofs.data.exceptions.ProofNotSupportedExcept
 import de.tu_dresden.inf.lat.evee.proofs.interfaces.IInference;
 import de.tu_dresden.inf.lat.evee.proofs.tools.ProofTools;
 import org.junit.Test;
+import org.junit.rules.TemporaryFolder;
 import org.semanticweb.owlapi.apibinding.OWLManager;
 import org.semanticweb.owlapi.model.*;
 
@@ -20,6 +21,9 @@ import static org.junit.Assert.*;
 
 /** Facts that Nemo exports for a traced program are read into inferences, which translate into OWL. */
 public class TraceExportTest {
+
+    @org.junit.Rule
+    public final TemporaryFolder folder = new TemporaryFolder();
 
     private static final String NF = "http://rulewerk.semantic-web.org/normalForm/";
     private static final String EX = "http://ex.org/";
@@ -80,7 +84,7 @@ public class TraceExportTest {
     @Test
     public void readAndTranslate() throws Exception {
         TracedProgram traced = tracedProgram();
-        Path dir = Files.createTempDirectory("export");
+        Path dir = folder.newFolder().toPath();
         Map<String, String> csv = new HashMap<>();
         csv.put("init", "http://ex.org/A\n");
         csv.put("C1", "http://ex.org/A,http://ex.org/A,http://ex.org/B\n"
@@ -166,8 +170,8 @@ public class TraceExportTest {
                 + "_:0," + OWL + "onProperty,http://ex.org/r\n";
     }
 
-    private static List<String> facts(TracedProgram traced, String filler) throws Exception {
-        Path dir = Files.createTempDirectory("export");
+    private List<String> facts(TracedProgram traced, String filler) throws Exception {
+        Path dir = folder.newFolder().toPath();
         for (String predicate : traced.getTracedRules().keySet())
             write(dir, predicate, "");
         write(dir, "TRIPLE", tripleCsv(filler));
