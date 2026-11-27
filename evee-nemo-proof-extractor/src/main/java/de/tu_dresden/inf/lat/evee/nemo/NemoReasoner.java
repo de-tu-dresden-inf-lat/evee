@@ -6,8 +6,11 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
 import java.util.*;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import de.tu_dresden.inf.lat.evee.nemo.parser.tools.OWLHelper;
 import org.apache.log4j.LogManager;
@@ -29,7 +32,11 @@ public class NemoReasoner {
             ENVELOPE_FILENAME = "envelope",
             TEXTBOOK_FILENAME = "textbook",
             NEMO_RULE_FILE_SUFFIX = ".rls",
-            ONTOLOGY_EXPORT_FILE_NAME = "ont.ttl";
+            ONTOLOGY_EXPORT_FILE_NAME = "ont.ttl",
+            // in the working directory of Nemo
+            IMPORT_DIR = "import",
+            EXPORT_DIR = "export",
+            TRACE_FILE = "trace.json";
     
     //path to nemo executable
     private String nemoExecPath;
@@ -64,24 +71,37 @@ public class NemoReasoner {
         if(ontology == null)
             throw new NemoExcecException("no ontology found. call setOntology()");
 
-        //create tmp files
-        Path importDir = prepareImportDir(ontology, this.goalExpressions);
-        File ruleFile = prepareRuleFile(getRuleFileName(calculus));
-        File traceFile = File.createTempFile("nemoTrace", ".json");
-        Path exportDir = Files.createTempDirectory("nemo_dump");
+        // a new working directory for Nemo, deleted afterwards; the property is read on each run and made absolute
+        Path workDir = Files.createTempDirectory(Paths.get(System.getProperty("java.io.tmpdir")).toAbsolutePath(),
+                "nemo");
+        try {
+            prepareImportDir(workDir, ontology, this.goalExpressions);
+            File ruleFile = prepareRuleFile(workDir, getRuleFileName(calculus));
 
-        //run nemo
-        logger.debug("running nemo");
-        int exitCode = runNemo(importDir.toString(), exportDir.toString(), ruleFile.getAbsolutePath(), traceFile.getAbsolutePath(), axiom);
-        if (exitCode != 0)
-           throw new NemoExcecException("error running nemo. Exit code " + exitCode);
+            logger.debug("running nemo");
+            int exitCode = runNemo(workDir, ruleFile.getName(), axiom);
+            if (exitCode != 0)
+               throw new NemoExcecException("error running nemo. Exit code " + exitCode);
 
-        JsonStringProofParser proofParser = JsonStringProofParser.getInstance();
-        IProof<String> proof = proofParser.fromFile(traceFile);
-        if (proof == null)
-            throw new IOException("Error reading nemo trace file");
+            JsonStringProofParser proofParser = JsonStringProofParser.getInstance();
+            IProof<String> proof = proofParser.fromFile(workDir.resolve(TRACE_FILE).toFile());
+            if (proof == null)
+                throw new IOException("Error reading nemo trace file");
 
-        return proof;
+            return proof;
+        } finally {
+            deleteRecursively(workDir);
+        }
+    }
+
+    /** deletes a file or directory with its contents, if it exists */
+    static void deleteRecursively(Path path) throws IOException {
+        if (path == null || !Files.exists(path))
+            return;
+        try (Stream<Path> paths = Files.walk(path)) {
+            for (Path p : paths.sorted(Comparator.reverseOrder()).collect(Collectors.toList()))
+                Files.delete(p);
+        }
     }
     String getRuleFileName(ECalculus calculus){
         switch (calculus) {
@@ -96,14 +116,14 @@ public class NemoReasoner {
         }
     }
 
-    File prepareRuleFile(String ruleFile) throws IOException{
+    File prepareRuleFile(Path workDir, String ruleFile) throws IOException{
         
             // the rule files are in the package of this class, so that the Protégé plugin embeds them with it
             try(InputStream isSrcFile =  NemoReasoner.class.getResourceAsStream(ruleFile + NEMO_RULE_FILE_SUFFIX)){
                 if(isSrcFile == null)
                     throw new FileNotFoundException("Could not locate the rule file");
 
-            File ruleDstFile =  File.createTempFile(ruleFile, NEMO_RULE_FILE_SUFFIX);
+            File ruleDstFile = workDir.resolve(ruleFile + NEMO_RULE_FILE_SUFFIX).toFile();
 
             Files.copy(isSrcFile, ruleDstFile.toPath(), StandardCopyOption.REPLACE_EXISTING);
 
@@ -111,10 +131,10 @@ public class NemoReasoner {
         }
     }
 
-    Path prepareImportDir(OWLOntology ontology, Collection<OWLClassExpression> goalExpressions) throws IOException {
+    Path prepareImportDir(Path workDir, OWLOntology ontology, Collection<OWLClassExpression> goalExpressions) throws IOException {
         OWLOntology extended = extendOntology(ontology, goalExpressions);
 
-        Path importDir = Files.createTempDirectory("nemo_exec");
+        Path importDir = Files.createDirectory(workDir.resolve(IMPORT_DIR));
 
         File ontFile = new File(importDir + "/" + ONTOLOGY_EXPORT_FILE_NAME);
         try{
@@ -145,7 +165,7 @@ public class NemoReasoner {
 
     /*
      * the command that starts Nemo: a path with a directory, absolute or relative to the working directory, made
-     * absolute, since Nemo runs in the directory /; a bare name is looked up in the PATH
+     * absolute, since Nemo runs in its working directory; a bare name is looked up in the PATH
      */
     String nemoCommand() throws NemoExcecException {
         if (nemoExecPath == null || nemoExecPath.isEmpty())
@@ -155,11 +175,12 @@ public class NemoReasoner {
         return new File(nemoExecPath).getAbsolutePath();
     }
 
-    private int runNemo(String importDir, String exportDir,String ruleFile, String traceFile, String axiom) throws NemoExcecException {
-        ProcessBuilder pb = new ProcessBuilder(nemoCommand(), "-I", importDir, ruleFile, "--trace-output",
-                traceFile, "--trace", axiom, "-D", exportDir).inheritIO();
+    // runs Nemo in the working directory, with paths relative to it
+    private int runNemo(Path workDir, String ruleFile, String axiom) throws NemoExcecException {
+        ProcessBuilder pb = new ProcessBuilder(nemoCommand(), "-I", IMPORT_DIR, ruleFile, "--trace-output",
+                TRACE_FILE, "--trace", axiom, "-D", EXPORT_DIR).inheritIO();
 
-        pb.directory(new File("/"));
+        pb.directory(workDir.toFile());
          
         int exitCode;
         try{
