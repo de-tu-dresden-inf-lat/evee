@@ -22,6 +22,7 @@ import org.semanticweb.owlapi.model.OWLClass;
 import org.semanticweb.owlapi.model.OWLDataFactory;
 import org.semanticweb.owlapi.model.OWLOntology;
 import org.semanticweb.owlapi.model.OWLOntologyManager;
+import org.semanticweb.owlapi.model.OWLSubClassOfAxiom;
 
 import de.tu_dresden.inf.lat.evee.proofs.data.exceptions.ProofNotSupportedException;
 import de.tu_dresden.inf.lat.evee.proofs.interfaces.IInference;
@@ -50,6 +51,10 @@ public class DerivationStructureTest {
     private static final List<String> TASKS_TEXTBOOK = Arrays.asList(
             "task_disjoint.json", "task_EL.json", "task_EL_simple.json", "task00001.json", "task00003.json",
             "task_roleInc.json", "task00024.json");
+    // without role chains and transitivity, which the Hofmann calculus doesn't support
+    private static final List<String> TASKS_HOFMANN = Arrays.asList(
+            "task_disjoint.json", "task_EL.json", "task_EL_simple.json", "task_roleInc.json", "task00001.json",
+            "task00003.json", "task00024.json", "task00200.json");
 
     @Before
     public void requireNemo() {
@@ -71,6 +76,11 @@ public class DerivationStructureTest {
         checkTasks(ECalculus.TEXTBOOK, TASKS_TEXTBOOK);
     }
 
+    @Test
+    public void tasksHofmann() throws Exception {
+        checkTasks(ECalculus.HOFMANN, TASKS_HOFMANN);
+    }
+
     /** A ⊑ B ⊑ C and A ⊑ D ⊑ C: both derivations of A ⊑ C are in the structure, and the ontology stays unchanged */
     @Test
     public void twoDerivations() throws Exception {
@@ -86,7 +96,7 @@ public class DerivationStructureTest {
             assertEquals(goal, structure.getFinalConclusion());
             Set<Set<OWLAxiom>> premiseSets = structure.getInferences().stream()
                     .filter(inference -> inference.getConclusion().equals(goal))
-                    .map(inference -> new HashSet<OWLAxiom>(inference.getPremises())).collect(Collectors.toSet());
+                    .map(inference -> withoutReflexive(inference.getPremises())).collect(Collectors.toSet());
             assertTrue(calculus + ": " + premiseSets, premiseSets.contains(new HashSet<>(Arrays.asList(ab, bc))));
             assertTrue(calculus + ": " + premiseSets, premiseSets.contains(new HashSet<>(Arrays.asList(ad, dc))));
         }
@@ -123,6 +133,12 @@ public class DerivationStructureTest {
     public void notEntailed() throws Exception {
         OWLAxiom ab = factory.getOWLSubClassOfAxiom(cls("A"), cls("B"));
         generator(ontology(ab), ECalculus.ELK).getProof(factory.getOWLSubClassOfAxiom(cls("B"), cls("A")));
+    }
+
+    private static Set<OWLAxiom> withoutReflexive(List<? extends OWLAxiom> premises) {
+        return premises.stream().filter(premise -> !(premise instanceof OWLSubClassOfAxiom
+                && ((OWLSubClassOfAxiom) premise).getSubClass().equals(((OWLSubClassOfAxiom) premise).getSuperClass())))
+                .collect(Collectors.<OWLAxiom>toSet());
     }
 
     /** checks every task, and reports all problems at the end */

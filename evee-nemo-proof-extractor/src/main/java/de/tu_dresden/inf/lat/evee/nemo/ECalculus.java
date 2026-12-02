@@ -15,7 +15,8 @@ import de.tu_dresden.inf.lat.evee.nemo.parser.TextbookAtomParser;
 public enum ECalculus {
     ELK("elk.rls", ELKAtomParser::new),
     ENVELOPE("envelope.rls", EnvelopeAtomParser::new),
-    TEXTBOOK("textbook.rls", TextbookAtomParser::new);
+    TEXTBOOK("textbook.rls", TextbookAtomParser::new),
+    HOFMANN("hofmann.rls", TextbookAtomParser::new);
 
     // in the package of this class, where the Protégé plugin embeds it
     private final String ruleFile;

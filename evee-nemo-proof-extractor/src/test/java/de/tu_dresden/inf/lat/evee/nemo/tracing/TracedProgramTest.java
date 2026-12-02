@@ -104,6 +104,8 @@ public class TracedProgramTest {
         inferenceRules.put(ECalculus.ELK, Arrays.asList("R_0", "R_⊤", "R_⊓^-", "R_⊓^+", "R_∃^-", "R_∃^+", "R_⊑", "R_∘", "R_⊥"));
         inferenceRules.put(ECalculus.ENVELOPE, Arrays.asList("C1", "C2", "C3", "C4", "C5", "C10", "C11"));
         inferenceRules.put(ECalculus.TEXTBOOK, Arrays.asList("CR1", "CR2", "CR3", "CR4", "CR5", "R_⊥ (ELK)"));
+        inferenceRules.put(ECalculus.HOFMANN, Arrays.asList("Ax", "AndL1", "AndL2", "AndR", "Ex", "Concept", "Ex_⊑", "Top",
+                "Bot", "Ex_⊥", "disjoint", "domain"));
         for (ECalculus calculus : ECalculus.values()) {
             TracedProgram traced = tracedProgram(calculus);
             Set<String> names = traced.getTracedRules().values().stream().map(Rule::getName).collect(Collectors.toSet());
@@ -125,6 +127,7 @@ public class TracedProgramTest {
         existentialRule.put(ECalculus.ELK, "R_∃^+");
         existentialRule.put(ECalculus.ENVELOPE, "C4");
         existentialRule.put(ECalculus.TEXTBOOK, "CR5");
+        existentialRule.put(ECalculus.HOFMANN, "Ex");
         Path dir = folder.newFolder().toPath();
         // A ⊑ ∃r.B, ∃r.(B ⊓ D) ⊑ C, B ⊑ D, so A ⊑ C; E and F are disjoint
         Files.write(dir.resolve("ont.ttl"), ("@prefix : <http://ex.org/> .\n"

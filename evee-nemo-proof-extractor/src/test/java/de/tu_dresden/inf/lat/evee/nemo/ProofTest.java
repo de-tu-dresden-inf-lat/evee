@@ -47,6 +47,18 @@ public class ProofTest {
         "task00200.json"
     };
 
+    // without role chains and transitivity, which the Hofmann calculus doesn't support
+    private final String [] taskFilesHofmann = {
+        "task_disjoint.json",
+        "task_EL.json",
+        "task_EL_simple.json",
+        "task_roleInc.json",
+        "task00001.json",
+        "task00003.json",
+        "task00024.json",
+        "task00200.json"
+    };
+
        private final String [] taskFilesTextbook = {
         "task_disjoint.json",
         "task_EL.json",
@@ -106,6 +118,21 @@ public class ProofTest {
             evaluator.setTask(task);
 
             assertTrue(evaluator.evaluate(proof)==1d);
+        }
+    }
+
+    @Test
+    public void testAllTasks_HOFMANN() throws OWLOntologyCreationException, ProofGenerationException{
+        CorrectnessEvaluator evaluator = new CorrectnessEvaluator();
+
+        for(String taskFile : taskFilesHofmann){
+            System.out.println("-------- runnning task "+ taskFile+ " ---------");
+
+            IInference<OWLAxiom> task = readTask(taskFile);
+            IProof<OWLAxiom> proof = runTask(task, ECalculus.HOFMANN);
+            evaluator.setTask(task);
+
+            assertTrue(taskFile, evaluator.evaluate(proof)==1d);
         }
     }
 
