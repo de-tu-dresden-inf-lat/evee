@@ -148,25 +148,44 @@ oneOf(?L1,?a,?b), auxClass(?L1) :-
 nf:isMainClass(?X) :- class(?X), ~auxClass(?X) .
 
 %%% Normalise auxiliary nested class expressions:
+%%% (the null of an expression depends only on its parts, not on ?X, so equal expressions share one null)
            repOf(?X,?X) :- nf:isMainClass(?X) . % keep main classes unchanged
-nf:exists(!N,?P,?RY), repOf(?X,!N) :- 
+nf:exists(!N,?P,?RY) :-
 	synEx(?X,?P,?Y), repOf(?Y,?RY) .
-nf:univ(!N,?P,?RY), repOf(?X,!N) :-
+repOf(?X,?N) :-
+	synEx(?X,?P,?Y), repOf(?Y,?RY), nf:exists(?N,?P,?RY) .
+nf:univ(!N,?P,?RY) :-
     univ(?X,?P,?Y), repOf(?Y,?RY) .
-nf:negOf(!N,?RY), repOf(?X,!N) :-
+repOf(?X,?N) :-
+    univ(?X,?P,?Y), repOf(?Y,?RY), nf:univ(?N,?P,?RY) .
+nf:negOf(!N,?RY) :-
     negOf(?X,?Y), repOf(?Y,?RY) .
-nf:conj(!N,?R1,?R2), repOf(?X,!N) :- 
+repOf(?X,?N) :-
+    negOf(?X,?Y), repOf(?Y,?RY), nf:negOf(?N,?RY) .
+nf:conj(!N,?R1,?R2) :-
 	synConj(?X,?C1,?C2), repOf(?C1,?R1), repOf(?C2,?R2) .
-nf:disj(!N,?R1,?R2), repOf(?X,!N)  :- 
+repOf(?X,?N) :-
+	synConj(?X,?C1,?C2), repOf(?C1,?R1), repOf(?C2,?R2), nf:conj(?N,?R1,?R2) .
+nf:disj(!N,?R1,?R2) :-
 	disj(?X,?C1,?C2), repOf(?C1,?R1), repOf(?C2,?R2) .
-nf:oneOf(!N,?R1,?R2), repOf(?X,!N) :-
+repOf(?X,?N) :-
+	disj(?X,?C1,?C2), repOf(?C1,?R1), repOf(?C2,?R2), nf:disj(?N,?R1,?R2) .
+nf:oneOf(!N,?R1,?R2) :-
     oneOf(?X,?a,?b), repOf(?a,?R1), repOf(?b,?R2) .
-nf:exactNum(!N,?P,?Q,?RY), repOf(?X,!N) :-
+repOf(?X,?N) :-
+    oneOf(?X,?a,?b), repOf(?a,?R1), repOf(?b,?R2), nf:oneOf(?N,?R1,?R2) .
+nf:exactNum(!N,?P,?Q,?RY) :-
     exactNum(?X,?P,?Q,?Y), repOf(?Y,?RY) .
-nf:maxNum(!N,?P,?Q,?RY), repOf(?X,!N) :-
+repOf(?X,?N) :-
+    exactNum(?X,?P,?Q,?Y), repOf(?Y,?RY), nf:exactNum(?N,?P,?Q,?RY) .
+nf:maxNum(!N,?P,?Q,?RY) :-
     maxNum(?X,?P,?Q,?Y), repOf(?Y,?RY) .
-nf:minNum(!N,?P,?Q,?RY), repOf(?X,!N) :-
+repOf(?X,?N) :-
+    maxNum(?X,?P,?Q,?Y), repOf(?Y,?RY), nf:maxNum(?N,?P,?Q,?RY) .
+nf:minNum(!N,?P,?Q,?RY) :-
     minNum(?X,?P,?Q,?Y), repOf(?Y,?RY) .
+repOf(?X,?N) :-
+    minNum(?X,?P,?Q,?Y), repOf(?Y,?RY), nf:minNum(?N,?P,?Q,?RY) .
 
 %%% Initialise subsumption axioms:
                          prepareSco(?X,?Y) :- TRIPLE(?X, rdfs:subClassOf, ?Y) .
