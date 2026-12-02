@@ -80,7 +80,13 @@ public class NemoProofParser {
         IProof<OWLAxiom>  proof = new Proof<>(toOwlAxiom(finalConc));
 
         for(IInference<String> infStr:proofStr.getInferences()){
-            IInference<OWLAxiom> parsedInf = toInferenceOWL(infStr);
+            IInference<OWLAxiom> parsedInf;
+            try {
+                parsedInf = toInferenceOWL(infStr);
+            } catch (ConceptTranslationError e) {
+                // the trace may lack the facts of class expressions that the proof doesn't need
+                continue;
+            }
             if (parsedInf != null)
                 proof.addInference(parsedInf);
         }
