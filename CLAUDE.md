@@ -58,7 +58,10 @@ Everything else builds on the generic interfaces in `evee-data`:
   - `evee-elimination-proofs`: Scala, forgetting-based proofs, with a `core` module plus FAME and LETHE backends.
   - `evee-lethe-proof-extractor`: proofs from LETHE.
   - `evee-elk-proof-extractor`: ELK proofs minimised for size, depth or weighted size.
-  - `evee-nemo-proof-extractor`: shells out to an external `nemo` binary from `NemoReasoner`.
+  - `evee-nemo-proof-extractor`: shells out to an external `nemo` binary from `NemoReasoner`, on the goal's STAR module.
+    - Calculi (`ECalculus`): ELK, envelope, textbook and Hofmann, one rule file each (`*.rls` in the resources of package `nemo`).
+    - `NemoDerivationStructureGenerator` returns the whole derivation structure, from tracing rules that `TracedProgram` generates from the rule files; minimal proofs come from the generic minimisers. `NemoProofGenerator` uses Nemo's `--trace`, a single derivation.
+    - The Protégé plugin has one service per calculus; the measure (or the trace) is one preference for all of them, and they share one `ModuleExtractorCache`, which the services clear on every ontology change.
   - `evee-concrete-domains` (the reasoner PACER): EL with concrete domains over the rational numbers, with exact fractions (`BigFraction`): differences (`QDiff`), multiplication (`QMult`) and linear equations (`QLinear`).
     - `OWLCDReasonerFactory` creates an `ELKCDReasoner`, which runs ELK on an internal copy of the ontology plus the subsumptions that the concrete domain implies between constraint classes. `ELKCDProofGenerator` proves entailments over this extended ontology, and `OWLCDProofGenerator` turns its proofs into proofs over OWL axioms.
     - An ontology picks its domain through the annotation `http://tu-dresden.de/inf/lat/evee/cd#concreteDomain`, with value `QDiff`, `QMult` or `QLinear`. Without it, the domain named by its imports applies, if they agree; if no ontology names one, PACER reasons like ELK.

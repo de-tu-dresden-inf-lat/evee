@@ -3,7 +3,7 @@
 <plugin>
 
     <extension id="eveeProofPreferencesNemo" point="org.liveontologies.protege.explanation.proof.preferences">
-        <label value="Nemo Proof"/>
+        <label value="Nemo Proofs"/>
         <class value="de.tu_dresden.inf.lat.evee.protege.nemoBasedProofService.EveeNemoBasedProofPreferencesUI"/>
     </extension>
 
@@ -20,6 +20,11 @@
     <extension id="eveeProofNemoTextbook" point="org.liveontologies.protege.explanation.proof.service">
         <name value="TEXTBOOK calculus proof (Nemo)" />
         <class value="de.tu_dresden.inf.lat.evee.protege.nemoBasedProofService.EveeNemoBasedTextbookProofService"/>
+    </extension>
+
+    <extension id="eveeProofNemoHofmann" point="org.liveontologies.protege.explanation.proof.service">
+        <name value="HOFMANN calculus proof (Nemo)" />
+        <class value="de.tu_dresden.inf.lat.evee.protege.nemoBasedProofService.EveeNemoBasedHofmannProofService"/>
     </extension>
 
 </plugin>

@@ -1,6 +1,8 @@
 package de.tu_dresden.inf.lat.evee.protege.nemoBasedProofService;
 
 import javax.swing.JButton;
+import javax.swing.JComboBox;
+import javax.swing.JComponent;
 import javax.swing.JFileChooser;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
@@ -10,6 +12,7 @@ import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.io.File;
+import java.util.Arrays;
 
 import de.tu_dresden.inf.lat.evee.protege.abstractProofService.ui.AbstractEveeProofPreferencesUI;
 import de.tu_dresden.inf.lat.evee.protege.tools.ui.UIUtilities;
@@ -20,8 +23,11 @@ public class EveeNemoBasedProofPreferencesUI extends AbstractEveeProofPreference
     public final static String PATH_TEXT_FIELD_TOOL_TIP = "Currently used path to the Nemo executable";
     public final static String PATH_BROWSE_BUTTON_COMMAND = "PATH_BROWSE_COMMAND";
     public final static String PATH_BROWSE_BUTTON_TOOL_TIP = "Change path to the Nemo executable";
+    public final static String MEASURE_LABEL_TEXT = "Proof generation method";
+    public final static String MEASURE_TOOL_TIP = "For all Nemo services: a proof that is minimal in the derivation structure, or the one derivation that Nemo traces";
 
     private JTextField nemoPathTextField;
+    private JComboBox<NemoProofMeasure> measureComboBox;
     
     public EveeNemoBasedProofPreferencesUI(){
         super();
@@ -36,6 +42,8 @@ public class EveeNemoBasedProofPreferencesUI extends AbstractEveeProofPreference
     public void applyChanges() {
         saveActiveProofServices();
         ((EveeNemoBasedProofPreferencesManager)abstractProofPreferencesManager).saveNemoPath(nemoPathTextField.getText());
+        ((EveeNemoBasedProofPreferencesManager)abstractProofPreferencesManager).saveMeasure(
+                (NemoProofMeasure) measureComboBox.getSelectedItem());
     }
 
     @Override
@@ -44,43 +52,41 @@ public class EveeNemoBasedProofPreferencesUI extends AbstractEveeProofPreference
        createUiElements();
        createAndFillHolderPanel();
 
-        //NEMO path
+        // one row per setting, so that the group label is aligned with the first row
        SwingUtilities.invokeLater(() -> {
             holderPanel.addSeparator();
             holderPanel.addGroup("Nemo:");
-            JPanel nemoPathPanel = new JPanel(new GridBagLayout());
+            EveeNemoBasedProofPreferencesManager manager = (EveeNemoBasedProofPreferencesManager) abstractProofPreferencesManager;
             JLabel nemoPathLabel = UIUtilities.createLabel(PATH_LABEL_TEXT);
-            Insets insets = new Insets(0, 0, 0, 5);
-            GridBagConstraints pathConstraints = new GridBagConstraints();
-            //path label constraints
-            pathConstraints.gridx = 0;
-            pathConstraints.gridy = 0;
-            pathConstraints.insets = insets;
-            pathConstraints.fill = GridBagConstraints.HORIZONTAL;
-            pathConstraints.weighty = 0.1;
-            nemoPathPanel.add(nemoPathLabel, pathConstraints);
+            JLabel measureLabel = UIUtilities.createLabel(MEASURE_LABEL_TEXT);
+            // equal widths, so that the field and the box start at the same position
+            int labelWidth = Math.max(nemoPathLabel.getPreferredSize().width, measureLabel.getPreferredSize().width);
+            for (JLabel label : Arrays.asList(nemoPathLabel, measureLabel))
+                label.setPreferredSize(new Dimension(labelWidth, label.getPreferredSize().height));
 
             nemoPathTextField = new JTextField(25);
-            nemoPathTextField.setText(((EveeNemoBasedProofPreferencesManager)abstractProofPreferencesManager).loadNemoPath());
+            nemoPathTextField.setText(manager.loadNemoPath());
             nemoPathTextField.setToolTipText(PATH_TEXT_FIELD_TOOL_TIP);
-
-            //path text field constraints
-            pathConstraints.gridx = 1;
-            pathConstraints.weighty = 0.5;
-            nemoPathPanel.add(nemoPathTextField, pathConstraints);
 
             JButton browsePathButton = new JButton("Browse");
             browsePathButton.setActionCommand(PATH_BROWSE_BUTTON_COMMAND);
             browsePathButton.setToolTipText(PATH_BROWSE_BUTTON_TOOL_TIP);
             browsePathButton.addActionListener(this);
 
-            //path browse button constraints
-            pathConstraints.gridx = 2;
-            pathConstraints.weighty = 0.1;
-            nemoPathPanel.add(browsePathButton, pathConstraints);
-            
-            holderPanel.addGroupComponent(nemoPathPanel);
+            measureComboBox = new JComboBox<>(NemoProofMeasure.values());
+            measureComboBox.setSelectedItem(manager.loadMeasure());
+            measureComboBox.setToolTipText(MEASURE_TOOL_TIP);
+
+            holderPanel.addGroupComponent(row(nemoPathLabel, nemoPathTextField, browsePathButton));
+            holderPanel.addGroupComponent(row(measureLabel, measureComboBox));
        });
+    }
+
+    private static JPanel row(JComponent... components) {
+        JPanel row = new JPanel(new FlowLayout(FlowLayout.LEFT, 5, 0));
+        for (JComponent component : components)
+            row.add(component);
+        return row;
     }
 
     @Override
