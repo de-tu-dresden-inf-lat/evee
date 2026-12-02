@@ -24,7 +24,7 @@ import de.tu_dresden.inf.lat.evee.proofs.interfaces.IInference;
 import de.tu_dresden.inf.lat.evee.proofs.interfaces.IProof;
 import de.tu_dresden.inf.lat.evee.proofs.tools.ProofTools;
 
-/** The Nemo proof generators run Nemo on the STAR module of the ontology for the goal, plus X ⊑ X for its classes. */
+/** The Nemo proof generators run Nemo on the STAR module of the ontology for the goal, plus declarations of its classes. */
 public class ModuleTest {
 
     private final OWLDataFactory factory = OWLManager.getOWLDataFactory();
@@ -60,8 +60,8 @@ public class ModuleTest {
         OWLOntology module = generator.prepareProof(goal);
 
         Set<OWLAxiom> expected = new HashSet<>(needed);
-        expected.add(factory.getOWLSubClassOfAxiom(a, a));
-        expected.add(factory.getOWLSubClassOfAxiom(c, c));
+        expected.add(factory.getOWLDeclarationAxiom(a));
+        expected.add(factory.getOWLDeclarationAxiom(c));
         assertEquals(expected, module.getAxioms());
         assertNotSame(ontology.getOWLOntologyManager(), module.getOWLOntologyManager());
         assertEquals(before, ontology.getAxioms());
@@ -81,7 +81,7 @@ public class ModuleTest {
         generator.setOntology(other);
 
         assertEquals(new HashSet<>(Arrays.asList(factory.getOWLSubClassOfAxiom(a, c),
-                factory.getOWLSubClassOfAxiom(a, a), factory.getOWLSubClassOfAxiom(c, c))),
+                factory.getOWLDeclarationAxiom(a), factory.getOWLDeclarationAxiom(c))),
                 generator.prepareProof(goal).getAxioms());
     }
 

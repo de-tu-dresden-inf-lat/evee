@@ -3,7 +3,6 @@ package de.tu_dresden.inf.lat.evee.nemo;
 import java.io.IOException;
 import java.util.EnumMap;
 import java.util.Map;
-import java.util.Set;
 
 import org.semanticweb.owlapi.model.OWLAxiom;
 import org.semanticweb.owlapi.model.OWLOntology;
@@ -35,14 +34,11 @@ public class NemoDerivationStructureGenerator extends AbstractNemoProofGenerator
     @Override
     public IProof<OWLAxiom> getProof(OWLAxiom goal) throws ProofGenerationException {
         OWLOntology ontology = prepareProof(goal);
-        // the X ⊑ X that the ontology doesn't contain are no asserted axioms
-        Set<OWLAxiom> added = goalTautologies(goal);
-        added.removeIf(getOntology()::containsAxiom);
 
         IProof<OWLAxiom> structure;
         try {
             TraceExport export = reasoner.export(ontology, getTracedProgram());
-            structure = parser.toDerivationStructureOWL(export, goal, added);
+            structure = parser.toDerivationStructureOWL(export, goal);
         } catch (IOException | NemoExecException | ConceptTranslationError e) {
             throw new ProofGenerationException(e);
         }

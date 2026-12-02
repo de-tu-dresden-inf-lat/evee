@@ -15,7 +15,7 @@ import org.semanticweb.owlapi.model.OWLDataFactory;
 import org.semanticweb.owlapi.model.OWLOntology;
 import org.semanticweb.owlapi.model.OWLOntologyManager;
 
-/** The ontology given to Nemo gets the axioms for the goal's classes, but the user's ontology stays unchanged. */
+/** The ontology given to Nemo gets declarations of the goal's classes, but the user's ontology stays unchanged. */
 public class OntologyUnchangedTest {
 
     @Test
@@ -35,7 +35,7 @@ public class OntologyUnchangedTest {
         assertEquals(before, ontology.getAxioms());
         assertEquals(1, manager.getOntologies().size());
         assertTrue(copy.getAxioms().containsAll(before));
-        assertTrue(copy.containsAxiom(factory.getOWLSubClassOfAxiom(a, a)));
-        assertTrue(copy.containsAxiom(factory.getOWLSubClassOfAxiom(goal, goal)));
+        assertTrue(copy.containsAxiom(factory.getOWLDeclarationAxiom(a)));
+        assertTrue(copy.containsAxiom(factory.getOWLDeclarationAxiom(goal)));
     }
 }

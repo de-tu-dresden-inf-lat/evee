@@ -93,8 +93,8 @@ public abstract class AbstractNemoProofGenerator implements IProofGenerator<OWLA
 
     /**
      * to be called at the start of getProof: checks that the goal is supported, undoes an earlier cancel(), and
-     * returns the ontology for Nemo, which is a new ontology with the STAR module for the goal and the axioms of
-     * goalTautologies; the ontology itself stays unchanged
+     * returns the ontology for Nemo, which is a new ontology with the STAR module for the goal and the declarations
+     * of its classes; the ontology itself stays unchanged
      */
     protected OWLOntology prepareProof(OWLAxiom goal) throws ProofGenerationException {
         if (!supportsProof(goal))
@@ -108,7 +108,7 @@ public abstract class AbstractNemoProofGenerator implements IProofGenerator<OWLA
             moduleExtractor = new SyntacticLocalityModuleExtractor(OWLManager.createOWLOntologyManager(), ontology,
                     ModuleType.STAR);
         Set<OWLAxiom> axioms = new HashSet<>(moduleExtractor.extract(goal.getSignature()));
-        axioms.addAll(goalTautologies(goal));
+        axioms.addAll(goalDeclarations(goal));
 
         OWLOntologyManager manager = OWLManager.createOWLOntologyManager();
         try {
@@ -122,11 +122,11 @@ public abstract class AbstractNemoProofGenerator implements IProofGenerator<OWLA
         }
     }
 
-    /** X ⊑ X for the classes of the goal, without which the rules don't derive anything about them */
-    protected Set<OWLAxiom> goalTautologies(OWLAxiom goal) throws ProofGenerationException {
+    /** declarations of the classes of the goal, without which the rules derive nothing about them */
+    protected Set<OWLAxiom> goalDeclarations(OWLAxiom goal) throws ProofGenerationException {
         Set<OWLAxiom> axioms = new HashSet<>();
         for (OWLClassExpression expression : OWLHelper.getInstance().getTopLevelClassExpressions(goal))
-            axioms.add(OWLHelper.getInstance().getOWLSubClassOfAxiom(expression, expression));
+            axioms.add(OWLManager.getOWLDataFactory().getOWLDeclarationAxiom(expression.asOWLClass()));
         return axioms;
     }
 

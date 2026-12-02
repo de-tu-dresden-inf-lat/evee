@@ -94,17 +94,21 @@ public class DerivationStructureTest {
         assertEquals(1, ontology.getOWLOntologyManager().getOntologies().size());
     }
 
-    /** the axioms X ⊑ X that Nemo gets for the goal's classes are no asserted axioms of the structure */
+    /** the goal's classes get no asserted X ⊑ X, in the structure and in the trace-based proof */
     @Test
     public void noGoalTautologies() throws Exception {
         OWLClass a = cls("A"), b = cls("B");
         OWLAxiom ab = factory.getOWLSubClassOfAxiom(a, b);
         OWLOntology ontology = ontology(ab);
         for (ECalculus calculus : ECalculus.values()) {
-            IProof<OWLAxiom> structure = generator(ontology, calculus).getProof(ab);
-            for (IInference<OWLAxiom> inference : structure.getInferences())
-                if (ProofTools.ASSERTED_1.equals(inference.getRuleName()))
-                    assertEquals(calculus + ": " + inference, ab, inference.getConclusion());
+            NemoProofGenerator traceGenerator = new NemoProofGenerator(ontology);
+            traceGenerator.setCalculus(calculus);
+            traceGenerator.setNemoExecPath(nemo);
+            for (IProof<OWLAxiom> proof : Arrays.asList(generator(ontology, calculus).getProof(ab),
+                    traceGenerator.getProof(ab)))
+                for (IInference<OWLAxiom> inference : proof.getInferences())
+                    if (ProofTools.ASSERTED_1.equals(inference.getRuleName()))
+                        assertEquals(calculus + ": " + inference, ab, inference.getConclusion());
         }
     }
 

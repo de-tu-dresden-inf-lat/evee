@@ -60,6 +60,7 @@ ClassSubject(rdfs:subClassOf) .
 ClassSubject(owl:equivalentClass) .
 class(?O) :- TRIPLE(?X, ?P, ?O), ClassObject(?P) .
 class(?X) :- TRIPLE(?X, ?P, ?O), ClassSubject(?P) .
+class(?X) :- TRIPLE(?X, rdf:type, owl:Class) .
 
 %%% Distinguish auxiliary class expressions from primary classes:
 

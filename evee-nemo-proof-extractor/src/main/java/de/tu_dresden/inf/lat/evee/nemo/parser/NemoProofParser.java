@@ -19,7 +19,6 @@ import de.tu_dresden.inf.lat.evee.proofs.data.Proof;
 import de.tu_dresden.inf.lat.evee.proofs.interfaces.IInference;
 import de.tu_dresden.inf.lat.evee.proofs.interfaces.IProof;
 import de.tu_dresden.inf.lat.evee.proofs.tools.MinimalProofExtractor;
-import de.tu_dresden.inf.lat.evee.proofs.tools.ProofTools;
 import de.tu_dresden.inf.lat.evee.proofs.tools.measures.TreeSizeMeasure;
 
 public class NemoProofParser {
@@ -91,16 +90,15 @@ public class NemoProofParser {
 
     /*
      * parses the inferences of an export to a derivation structure with the goal as final conclusion; atoms that
-     * parse to the same axioms give one inference, and the axioms in notAsserted get no inference without premises
+     * parse to the same axioms give one inference
      */
-    public IProof<OWLAxiom> toDerivationStructureOWL(TraceExport export, OWLAxiom goal, Set<OWLAxiom> notAsserted)
+    public IProof<OWLAxiom> toDerivationStructureOWL(TraceExport export, OWLAxiom goal)
             throws ProofNotSupportedException, ConceptTranslationError {
         initFacts(export.getFacts());
         Set<IInference<OWLAxiom>> inferences = new LinkedHashSet<>();
         for (IInference<String> infStr : export.getInferences()) {
             IInference<OWLAxiom> inference = toInferenceOWL(infStr);
-            if (inference != null && !(ProofTools.ASSERTED_1.equals(inference.getRuleName())
-                    && notAsserted.contains(inference.getConclusion())))
+            if (inference != null)
                 inferences.add(inference);
         }
         return new Proof<>(goal.getAxiomWithoutAnnotations(), new ArrayList<>(inferences));
