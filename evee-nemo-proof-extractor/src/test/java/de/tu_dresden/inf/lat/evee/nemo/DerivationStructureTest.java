@@ -19,7 +19,9 @@ import org.semanticweb.owlapi.apibinding.OWLManager;
 import org.semanticweb.owlapi.model.IRI;
 import org.semanticweb.owlapi.model.OWLAxiom;
 import org.semanticweb.owlapi.model.OWLClass;
+import org.semanticweb.owlapi.model.OWLClassExpression;
 import org.semanticweb.owlapi.model.OWLDataFactory;
+import org.semanticweb.owlapi.model.OWLObjectProperty;
 import org.semanticweb.owlapi.model.OWLOntology;
 import org.semanticweb.owlapi.model.OWLOntologyManager;
 import org.semanticweb.owlapi.model.OWLSubClassOfAxiom;
@@ -119,6 +121,33 @@ public class DerivationStructureTest {
                 for (IInference<OWLAxiom> inference : proof.getInferences())
                     if (ProofTools.ASSERTED_1.equals(inference.getRuleName()))
                         assertEquals(calculus + ": " + inference, ab, inference.getConclusion());
+        }
+    }
+
+    /** the numbers of qualified and unqualified cardinality restrictions are read from Nemo's exports as from its traces */
+    @Test
+    public void cardinalities() throws Exception {
+        OWLClass a = cls("A"), b = cls("B"), c = cls("C"), d = cls("D");
+        OWLObjectProperty r = factory.getOWLObjectProperty(IRI.create("http://ex.org/r"));
+        OWLClassExpression min = factory.getOWLObjectMinCardinality(2, r, b);
+        OWLClassExpression max = factory.getOWLObjectMaxCardinality(3, r);
+        OWLAxiom aMin = factory.getOWLSubClassOfAxiom(a, min), minC = factory.getOWLSubClassOfAxiom(min, c),
+                aMaxD = factory.getOWLSubClassOfAxiom(a, factory.getOWLObjectIntersectionOf(max, d));
+        TreeSizeMeasure<OWLAxiom> measure = new TreeSizeMeasure<>();
+
+        for (ECalculus calculus : ECalculus.values()) {
+            for (List<OWLAxiom> premises : Arrays.asList(Arrays.asList(aMin, minC), Arrays.asList(aMaxD))) {
+                OWLOntology ontology = ontology(premises.toArray(new OWLAxiom[0]));
+                OWLAxiom goal = factory.getOWLSubClassOfAxiom(a, premises.size() == 2 ? c : d);
+                NemoProofGenerator traceGenerator = new NemoProofGenerator(ontology);
+                traceGenerator.setCalculus(calculus);
+                traceGenerator.setNemoExecPath(nemo);
+                IProof<OWLAxiom> minimal = new MinimalProofExtractor<>(measure)
+                        .extract(generator(ontology, calculus).getProof(goal));
+                for (IProof<OWLAxiom> proof : Arrays.asList(minimal, traceGenerator.getProof(goal)))
+                    assertEquals(calculus + ": " + proof, new HashSet<>(premises), proof.getInferences().stream()
+                            .filter(ProofTools::isAsserted).map(IInference::getConclusion).collect(Collectors.toSet()));
+            }
         }
     }
 
