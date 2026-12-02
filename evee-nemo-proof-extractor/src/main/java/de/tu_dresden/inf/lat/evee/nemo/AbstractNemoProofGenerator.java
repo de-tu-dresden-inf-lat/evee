@@ -18,8 +18,6 @@ import de.tu_dresden.inf.lat.evee.nemo.parser.tools.OWLHelper;
 import de.tu_dresden.inf.lat.evee.proofs.data.exceptions.ProofGenerationException;
 import de.tu_dresden.inf.lat.evee.proofs.data.exceptions.ProofNotSupportedException;
 import de.tu_dresden.inf.lat.evee.proofs.interfaces.IProofGenerator;
-import uk.ac.manchester.cs.owlapi.modularity.ModuleType;
-import uk.ac.manchester.cs.owlapi.modularity.SyntacticLocalityModuleExtractor;
 
 /**
  * The common part of the proof generators that run Nemo on the STAR module of the ontology for the goal. Only uses
@@ -32,8 +30,8 @@ public abstract class AbstractNemoProofGenerator implements IProofGenerator<OWLA
     protected ECalculus calculus = ECalculus.ENVELOPE;
 
     private OWLOntology ontology;
-    // kept until the ontology changes
-    private SyntacticLocalityModuleExtractor moduleExtractor;
+    private ModuleExtractorCache moduleExtractors = new ModuleExtractorCache();
+    private boolean sharedModuleExtractors;
     private volatile boolean cancelled;
 
     protected AbstractNemoProofGenerator() {
@@ -48,7 +46,17 @@ public abstract class AbstractNemoProofGenerator implements IProofGenerator<OWLA
     @Override
     public void setOntology(OWLOntology ontology) {
         this.ontology = ontology;
-        this.moduleExtractor = null;
+        if (!sharedModuleExtractors)
+            moduleExtractors.clear();
+    }
+
+    /**
+     * shares the module extraction with other generators; setOntology then keeps the extractor, and whoever shares
+     * the cache has to clear it whenever the ontology changes
+     */
+    public void setModuleExtractorCache(ModuleExtractorCache cache) {
+        this.moduleExtractors = cache;
+        this.sharedModuleExtractors = true;
     }
 
     public void setCalculus(ECalculus calculus) {
@@ -104,10 +112,7 @@ public abstract class AbstractNemoProofGenerator implements IProofGenerator<OWLA
         cancelled = false;
         reasoner.resetCancelled();
 
-        if (moduleExtractor == null)
-            moduleExtractor = new SyntacticLocalityModuleExtractor(OWLManager.createOWLOntologyManager(), ontology,
-                    ModuleType.STAR);
-        Set<OWLAxiom> axioms = new HashSet<>(moduleExtractor.extract(goal.getSignature()));
+        Set<OWLAxiom> axioms = new HashSet<>(moduleExtractors.extract(ontology, goal.getSignature()));
         axioms.addAll(goalDeclarations(goal));
 
         OWLOntologyManager manager = OWLManager.createOWLOntologyManager();

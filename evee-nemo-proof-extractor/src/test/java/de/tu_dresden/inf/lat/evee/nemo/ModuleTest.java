@@ -7,7 +7,9 @@ import static org.junit.Assume.assumeTrue;
 
 import java.util.Arrays;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import org.junit.Before;
 import org.junit.Test;
@@ -23,6 +25,7 @@ import org.semanticweb.owlapi.model.OWLOntologyManager;
 import de.tu_dresden.inf.lat.evee.proofs.interfaces.IInference;
 import de.tu_dresden.inf.lat.evee.proofs.interfaces.IProof;
 import de.tu_dresden.inf.lat.evee.proofs.tools.ProofTools;
+import uk.ac.manchester.cs.owlapi.modularity.SyntacticLocalityModuleExtractor;
 
 /** The Nemo proof generators run Nemo on the STAR module of the ontology for the goal, plus declarations of its classes. */
 public class ModuleTest {
@@ -83,6 +86,49 @@ public class ModuleTest {
         assertEquals(new HashSet<>(Arrays.asList(factory.getOWLSubClassOfAxiom(a, c),
                 factory.getOWLDeclarationAxiom(a), factory.getOWLDeclarationAxiom(c))),
                 generator.prepareProof(goal).getAxioms());
+    }
+
+    /** setOntology after a change of the ontology gives the new module */
+    @Test
+    public void changedOntology() throws Exception {
+        NemoProofGenerator generator = new NemoProofGenerator(ontology);
+        generator.prepareProof(goal);
+
+        OWLAxiom added = factory.getOWLSubClassOfAxiom(a, c);
+        ontology.getOWLOntologyManager().addAxiom(ontology, added);
+        generator.setOntology(ontology);
+
+        assertTrue(generator.prepareProof(goal).getAxioms().contains(added));
+    }
+
+    /** generators with a shared cache create one extractor, until the cache is cleared */
+    @Test
+    public void sharedExtractor() throws Exception {
+        AtomicInteger created = new AtomicInteger();
+        ModuleExtractorCache cache = new ModuleExtractorCache() {
+            @Override
+            protected SyntacticLocalityModuleExtractor createExtractor(OWLOntology ontology) {
+                created.incrementAndGet();
+                return super.createExtractor(ontology);
+            }
+        };
+        List<AbstractNemoProofGenerator> generators = Arrays.asList(new NemoProofGenerator(),
+                new NemoDerivationStructureGenerator());
+        for (AbstractNemoProofGenerator generator : generators) {
+            generator.setModuleExtractorCache(cache);
+            generator.setOntology(ontology);
+            generator.prepareProof(goal);
+            generator.setOntology(ontology);
+            generator.prepareProof(goal);
+        }
+        assertEquals(1, created.get());
+
+        OWLAxiom added = factory.getOWLSubClassOfAxiom(a, c);
+        ontology.getOWLOntologyManager().addAxiom(ontology, added);
+        cache.clear();
+        for (AbstractNemoProofGenerator generator : generators)
+            assertTrue(generator.prepareProof(goal).getAxioms().contains(added));
+        assertEquals(2, created.get());
     }
 
     /** with -Dnemo.path: the proof uses only axioms of the module, for each calculus */
