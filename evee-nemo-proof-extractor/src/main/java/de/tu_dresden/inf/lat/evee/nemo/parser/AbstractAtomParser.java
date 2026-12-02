@@ -1,6 +1,8 @@
 package de.tu_dresden.inf.lat.evee.nemo.parser;
 
+import java.util.Collection;
 import java.util.List;
+import java.util.Set;
 
 import org.semanticweb.owlapi.model.OWLAxiom;
 import org.semanticweb.owlapi.model.OWLClassExpression;
@@ -13,7 +15,7 @@ import de.tu_dresden.inf.lat.evee.nemo.parser.tools.ParsingHelper;
 import de.tu_dresden.inf.lat.evee.proofs.data.exceptions.ProofNotSupportedException;
 import de.tu_dresden.inf.lat.evee.proofs.interfaces.IInference;
 
-abstract class AbstractAtomParser {
+public abstract class AbstractAtomParser {
 
     protected final String TRIPLE = "TRIPLE";
     private final String
@@ -39,7 +41,15 @@ abstract class AbstractAtomParser {
         placeholderParser.initParsingBase(inferences);
     }
 
+    /** the facts from which placeholders are parsed: TRIPLE, repOf and repOfProp, as Nemo writes them in a trace */
+    public void initFacts(Collection<String> facts){
+        placeholderParser.initParsingBase(facts);
+    }
+
     abstract public OWLAxiom toOwlAxiom(String axiom) throws ConceptTranslationError, ProofNotSupportedException;
+
+    /** the predicates whose atoms toOwlAxiom translates into axioms, as Nemo writes them (prefixes expanded) */
+    abstract public Set<String> getAxiomPredicates();
     
     public OWLSubClassOfAxiom getDefaultAxiom() {
         return this.defaultAxiom;

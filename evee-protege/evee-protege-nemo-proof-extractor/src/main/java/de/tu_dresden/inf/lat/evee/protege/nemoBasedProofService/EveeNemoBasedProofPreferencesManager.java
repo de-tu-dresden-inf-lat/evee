@@ -12,13 +12,16 @@ public class EveeNemoBasedProofPreferencesManager extends AbstractEveeProofPrefe
     private static final String SET_ID = "EVEE_PROOF_NEMO";
     private static final String PREFERENCE_ID = "EVEE_PREFERENCES_MANAGER_NEMO";
     private static final String NEMO_PATH = "NEMO_PATH";
+    private static final String MEASURE = "MEASURE";
 
     protected static final String ELK_NAME =  "ELK calculus proof (Nemo)";
     protected static final String TEXTBOOK_NAME =  "TEXTBOOK calculus proof (Nemo)";
     protected static final String ENVELOPE_NAME =  "ENVELOPE calculus proof (Nemo)";
+    protected static final String HOFMANN_NAME =  "HOFMANN calculus proof (Nemo)";
     protected static final String ELK_ID = "EveeNemoElk";
     protected static final String TEXTBOOK_ID = "EveeNemoTextbook";
     protected static final String ENVELOPE_ID = "EveeNemoEnvelope";
+    protected static final String HOFMANN_ID = "EveeNemoHofmann";
 
     public EveeNemoBasedProofPreferencesManager(String identifier) {
         super(SET_ID, PREFERENCE_ID, identifier);
@@ -38,12 +41,27 @@ public class EveeNemoBasedProofPreferencesManager extends AbstractEveeProofPrefe
         preferences.putString(NEMO_PATH, newPath);
     }
 
+    /** the same for all Nemo services */
+    public NemoProofMeasure loadMeasure() {
+        String name = getProtegePreferences().getString(MEASURE, NemoProofMeasure.SIZE.name());
+        try {
+            return NemoProofMeasure.valueOf(name);
+        } catch (IllegalArgumentException e) {
+            return NemoProofMeasure.SIZE;
+        }
+    }
+
+    public void saveMeasure(NemoProofMeasure measure) {
+        getProtegePreferences().putString(MEASURE, measure.name());
+    }
+
     @Override
     public SortedSet<String> getProofServiceIDs() {
         SortedSet<String> proofServiceIDSet = new TreeSet<>();
         proofServiceIDSet.add(ELK_ID);
         proofServiceIDSet.add(TEXTBOOK_ID);
         proofServiceIDSet.add(ENVELOPE_ID);
+        proofServiceIDSet.add(HOFMANN_ID);
         return proofServiceIDSet;
     }
 
@@ -56,6 +74,8 @@ public class EveeNemoBasedProofPreferencesManager extends AbstractEveeProofPrefe
                 return TEXTBOOK_NAME;
             case ENVELOPE_ID:
                 return ENVELOPE_NAME;
+            case HOFMANN_ID:
+                return HOFMANN_NAME;
             default:
                 return null;
         }
@@ -66,4 +86,3 @@ public class EveeNemoBasedProofPreferencesManager extends AbstractEveeProofPrefe
         return this.parseProofServiceID2Name(key);
     }
 }
-

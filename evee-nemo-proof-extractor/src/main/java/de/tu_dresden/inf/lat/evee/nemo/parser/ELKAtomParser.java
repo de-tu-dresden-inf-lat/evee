@@ -33,6 +33,13 @@ public class ELKAtomParser extends AbstractAtomParser{
   
     public ELKAtomParser(){}
 
+    @Override
+    public Set<String> getAxiomPredicates(){
+        Set<String> predicates = Sets.newHashSet(EQUIVALENCE_MAIN, SUBPROP, SUBPROP_DIR, SUBOF_EXIST, SUBPROP_CHAIN, SUBPROP_CHAIN_AUX, TRIPLE);
+        predicates.addAll(subClassOfNames);
+        return predicates;
+    }
+
     public OWLAxiom toOwlAxiom(String atom) throws ProofNotSupportedException, ConceptTranslationError{
         String predName = parsingHelper.getPredicateName(atom);
         List<String> args = parsingHelper.getPredicateArguments(atom);

@@ -1,13 +1,19 @@
 package de.tu_dresden.inf.lat.evee.nemo.parser;
 
 import java.util.ArrayList;
+import java.util.Collection;
+import java.util.HashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import de.tu_dresden.inf.lat.evee.proofs.data.exceptions.ProofGenerationException;
 import de.tu_dresden.inf.lat.evee.proofs.data.exceptions.ProofNotSupportedException;
 
 import org.semanticweb.owlapi.model.*;
 
 import de.tu_dresden.inf.lat.evee.nemo.parser.exceptions.ConceptTranslationError;
+import de.tu_dresden.inf.lat.evee.nemo.tracing.TraceExport;
 import de.tu_dresden.inf.lat.evee.proofs.data.Inference;
 import de.tu_dresden.inf.lat.evee.proofs.data.Proof;
 import de.tu_dresden.inf.lat.evee.proofs.interfaces.IInference;
@@ -18,11 +24,14 @@ import de.tu_dresden.inf.lat.evee.proofs.tools.measures.TreeSizeMeasure;
 public class NemoProofParser {
 
     private AbstractAtomParser atomParser;
+    // translations of atoms, valid for the facts the atom parser was last initialised with
+    private final Map<String, OWLAxiom> translations = new HashMap<>();
 
     public NemoProofParser(){}
 
     public void setAtomParser(AbstractAtomParser atomParser){
         this.atomParser = atomParser;
+        translations.clear();
     }
 
     public String subClassAxiomToNemoString(OWLSubClassOfAxiom axiom){
@@ -65,28 +74,87 @@ public class NemoProofParser {
             throw new IllegalStateException("no AtomParser configured");
 
         atomParser.initFacts(proofStr.getInferences());
+        translations.clear();
 
         String finalConc = proofStr.getFinalConclusion();
-        IProof<OWLAxiom>  proof = new Proof<>(atomParser.toOwlAxiom(finalConc));
+        IProof<OWLAxiom>  proof = new Proof<>(toOwlAxiom(finalConc));
 
         for(IInference<String> infStr:proofStr.getInferences()){
-            OWLAxiom conclusion = atomParser.toOwlAxiom(infStr.getConclusion());
-            if (conclusion == atomParser.getDefaultAxiom())
+            IInference<OWLAxiom> parsedInf;
+            try {
+                parsedInf = toInferenceOWL(infStr);
+            } catch (ConceptTranslationError e) {
+                // the trace may lack the facts of class expressions that the proof doesn't need
                 continue;
-
-            List<OWLAxiom> premises = parsePremises(infStr.getPremises());
-    
-            IInference<OWLAxiom> parsedInf = new Inference<>(conclusion, infStr.getRuleName(), premises); 
-            proof.addInference(parsedInf);
+            }
+            if (parsedInf != null)
+                proof.addInference(parsedInf);
         }
 
         return mininmizeProof(proof);
     }
 
+    /*
+     * parses the inferences of an export to a derivation structure with the goal as final conclusion; atoms that
+     * parse to the same axioms give one inference
+     */
+    public IProof<OWLAxiom> toDerivationStructureOWL(TraceExport export, OWLAxiom goal)
+            throws ProofNotSupportedException, ConceptTranslationError {
+        initFacts(export.getFacts());
+        Set<IInference<OWLAxiom>> inferences = new LinkedHashSet<>();
+        for (IInference<String> infStr : export.getInferences()) {
+            IInference<OWLAxiom> inference = toInferenceOWL(infStr);
+            if (inference != null)
+                inferences.add(inference);
+        }
+        return new Proof<>(goal.getAxiomWithoutAnnotations(), new ArrayList<>(inferences));
+    }
+
+    /*
+     * sets the facts from which toInferenceOWL parses placeholders: TRIPLE, repOf and repOfProp, as Nemo writes them
+     * in a trace; toProofOWL takes them from the proof instead
+     */
+    public void initFacts(Collection<String> facts){
+        if (atomParser == null)
+            throw new IllegalStateException("no AtomParser configured");
+
+        atomParser.initFacts(facts);
+        translations.clear();
+    }
+
+    /*
+     * parses IInference<String> to IInference<OWLAxiom>, or null if the conclusion is no axiom or the inference is
+     * a tautology (its conclusion is among its premises); premises that are no axioms are left out
+     */
+    public IInference<OWLAxiom> toInferenceOWL(IInference<String> infStr) throws ProofNotSupportedException, ConceptTranslationError{
+        if (atomParser == null)
+            throw new IllegalStateException("no AtomParser configured");
+
+        OWLAxiom conclusion = toOwlAxiom(infStr.getConclusion());
+        if (conclusion == atomParser.getDefaultAxiom())
+            return null;
+
+        List<OWLAxiom> premises = parsePremises(infStr.getPremises());
+        if (premises.contains(conclusion))
+            return null;
+
+        return new Inference<>(conclusion, infStr.getRuleName(), premises);
+    }
+
+    // the translation of an atom; atoms recur in many inferences, so each is translated once per set of facts
+    private OWLAxiom toOwlAxiom(String atom) throws ProofNotSupportedException, ConceptTranslationError{
+        OWLAxiom axiom = translations.get(atom);
+        if (axiom == null) {
+            axiom = atomParser.toOwlAxiom(atom);
+            translations.put(atom, axiom);
+        }
+        return axiom;
+    }
+
     private List<OWLAxiom> parsePremises(List<? extends String> premises) throws ProofNotSupportedException, ConceptTranslationError{
         List<OWLAxiom> result = new ArrayList<>();
         for(String p : premises) {
-            OWLAxiom parsed = atomParser.toOwlAxiom(p);
+            OWLAxiom parsed = toOwlAxiom(p);
             if (parsed == atomParser.getDefaultAxiom())
                 continue;
             

@@ -57,8 +57,8 @@ public class PlaceholderParser {
 	private final OWLHelper owlHelper = OWLHelper.getInstance();
 	private final ParsingHelper parsingHelper = ParsingHelper.getInstance();
 
-	//all relevant triples of a proof to parse placeholders
-	private Set<List<String>> parsingBase;
+	//all relevant triples of a proof to parse placeholders, indexed by their subject
+	private Map<String, Set<List<String>>> parsingBase;
 	// 1:1 mapping of equivalent placholders. ie all repOf() and repOfProp() facts of proof
 	private Map<String,String> equivalentPlaceholders;
 
@@ -74,13 +74,19 @@ public class PlaceholderParser {
 	 * computes facts of input that are relevant for parsing placeholders 
 	 */
 	public void initParsingBase(List<IInference<String>> inferences){
+		initParsingBase(inferences.stream().map(IInference::getConclusion).collect(Collectors.toList()));
+	}
+
+	/*
+	 * computes the facts that are relevant for parsing placeholders, from facts as Nemo writes them in a trace,
+	 * e.g. TRIPLE(_:1, <http://www.w3.org/2002/07/owl#someValuesFrom>, <http://ex.org/A>)
+	 */
+	public void initParsingBase(Collection<String> facts){
 
         Set<List<String>> parsingBase = new HashSet<>();
         Map<String,String> equiv = new HashMap<>();
 
-        for(IInference<String> inf : inferences){
-            String conc = inf.getConclusion();
-
+        for(String conc : facts){
             if(!parsingHelper.containsPlaceholders(conc))
                 continue;
 
@@ -93,7 +99,7 @@ public class PlaceholderParser {
             }
         }
         
-        this.parsingBase = parsingBase;
+        this.parsingBase = indexBySubject(parsingBase);
 		this.equivalentPlaceholders = equiv;
 		clearCaches();
     }
@@ -360,14 +366,19 @@ public class PlaceholderParser {
 	}
 	
 	private Set<List<String>> getPlaceholderFacts(String placeholder){
-		return this.parsingBase.stream()
-		.filter(x -> x.get(0).equals(placeholder))
-		.collect(Collectors.toSet());
+		return new HashSet<>(this.parsingBase.getOrDefault(placeholder, Collections.emptySet()));
+	}
+
+	private static Map<String, Set<List<String>>> indexBySubject(Set<List<String>> triples){
+		Map<String, Set<List<String>>> index = new HashMap<>();
+		for (List<String> triple : triples)
+			index.computeIfAbsent(triple.get(0), subject -> new HashSet<>()).add(triple);
+		return index;
 	}
 	
 	//for manually setting parsingBase & equivalentPlaceholders i.e. for testing
 	public void setParsingBase(Set<List<String>> parsingBase){
-		this.parsingBase = new HashSet<>(parsingBase);
+		this.parsingBase = indexBySubject(parsingBase);
 		clearCaches();
 	}
 	

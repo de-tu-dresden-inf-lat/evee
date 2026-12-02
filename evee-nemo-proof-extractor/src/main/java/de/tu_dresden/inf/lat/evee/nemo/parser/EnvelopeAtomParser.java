@@ -41,6 +41,14 @@ public class EnvelopeAtomParser extends AbstractAtomParser {
     private final Set<String> subClassOfNames = Sets.newHashSet(SUBOF_MAIN, SUBOF_INF, SUBOF_NF, SUBOF_PREPARE, S_PRED);
 
     @Override
+    public Set<String> getAxiomPredicates(){
+        Set<String> predicates = Sets.newHashSet(EQUIVALENCE_MAIN, SUB_CONJ, SUB_EX, SUP_EX, R_PRED, SUBPROP, SUBPROP_DIR,
+                SUBPROP_CHAIN, SUBPROP_CHAIN_AUX, TRIPLE);
+        predicates.addAll(subClassOfNames);
+        return predicates;
+    }
+
+    @Override
     public OWLAxiom toOwlAxiom(String atom) throws ProofNotSupportedException, ConceptTranslationError {
         String predName = parsingHelper.getPredicateName(atom);
         List<String> args = parsingHelper.getPredicateArguments(atom);

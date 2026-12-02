@@ -253,4 +253,23 @@ public class ParsingTests {
             asserted("TRIPLE(_:1, <http://www.w3.org/2002/07/owl#onProperty>, <http://www.w3.org/2002/07/s>)")));
         assertEquals(exists("s", "B"), parser.getConceptFromPlaceholder("_:1"));
     }
+
+    // the parsing base holds all triples with placeholders, which for derivation structures is a whole ontology
+    @Test(timeout = 10000)
+    public void TestManyPlaceholders() throws ConceptTranslationError, ProofNotSupportedException{
+        int n = 20000;
+        Set<List<String>> parsingBase = new HashSet<>();
+        for (int i = 0; i < n; i++) {
+            parsingBase.add(Arrays.asList("_:" + i, "<http://www.w3.org/2002/07/owl#someValuesFrom>", "<" + NS + "A" + i + ">"));
+            parsingBase.add(Arrays.asList("_:" + i, "<http://www.w3.org/2002/07/owl#onProperty>", "<" + NS + "r>"));
+        }
+        PlaceholderParser parser = new PlaceholderParser();
+        parser.setParsingBase(parsingBase);
+        parser.setEquivalentPlaceholders(new HashMap<>());
+
+        long start = System.nanoTime();
+        for (int i = 0; i < n; i++)
+            assertEquals(exists("r", "A" + i), parser.getConceptFromPlaceholder("_:" + i));
+        System.out.println("parsed " + n + " placeholders in " + (System.nanoTime() - start) / 1000000 + " ms");
+    }
 }
