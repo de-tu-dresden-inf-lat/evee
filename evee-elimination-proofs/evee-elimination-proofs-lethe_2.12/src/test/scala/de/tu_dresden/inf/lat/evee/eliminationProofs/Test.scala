@@ -19,7 +19,7 @@ class BasicTest {
       val ontologyManager = OWLManager.createOWLOntologyManager()
       val forgetter = LetheBasedForgetter.ALC_ABox(1000)//  .ALC_ABox(1)
       val justifier = OWLApiBasedJustifier.UsingHermiT(ontologyManager)
-      val ontology = ontologyManager.loadOntologyFromOntologyDocument(new File(Thread.currentThread().getContextClassLoader.getResource("resources/pizza.owl").getPath))
+      val ontology = ontologyManager.loadOntologyFromOntologyDocument(new File(Thread.currentThread().getContextClassLoader.getResource("pizza.owl").getPath))
       //val proofGenerator = new CompleteForgettingBasedProofGenerator(ontology, forgetter, justifier, true)
       //val proofGenerator = new ForgettingBasedProofGenerator(forgetter,justifier)
       val proofGenerator = new SymbolMinimalForgettingBasedProofGenerator(forgetter,new OWLOntologyFilterTool.ALCHFilter(), justifier)

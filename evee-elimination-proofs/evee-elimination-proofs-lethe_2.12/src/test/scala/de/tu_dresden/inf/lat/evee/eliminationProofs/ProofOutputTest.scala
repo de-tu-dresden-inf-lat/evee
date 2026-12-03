@@ -20,7 +20,7 @@ class ProofOutputTest extends JUnitSuite {
 
     println("Parsing ontology...")
     val manager = OWLManager.createOWLOntologyManager()
-    val ontology = manager.loadOntologyFromOntologyDocument(new File(Thread.currentThread().getContextClassLoader.getResource("resources/pizza.owl").getPath))
+    val ontology = manager.loadOntologyFromOntologyDocument(new File(Thread.currentThread().getContextClassLoader.getResource("pizza.owl").getPath))
 
     println("Restricting to ALCH")
     OWLOntologyFilters.restrictToALCH(ontology)

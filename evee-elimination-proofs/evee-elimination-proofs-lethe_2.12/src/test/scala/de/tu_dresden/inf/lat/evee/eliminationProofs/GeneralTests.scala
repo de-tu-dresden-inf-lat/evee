@@ -144,7 +144,7 @@ class GeneralTests {
   }
 
   def testPizzaInference(proofGenerator: ISimpleProofGenerator[OWLClass,OWLAxiom,OWLOntology]): Unit = {
-    val ontology = ontologyManager.loadOntologyFromOntologyDocument(new File(Thread.currentThread().getContextClassLoader.getResource("resources/pizza.owl").getPath))
+    val ontology = ontologyManager.loadOntologyFromOntologyDocument(new File(Thread.currentThread().getContextClassLoader.getResource("pizza.owl").getPath))
     val factory = ontologyManager.getOWLDataFactory
 
     val lhs = factory.getOWLClass(IRI.create("http://www.co-ode.org/ontologies/pizza/pizza.owl#Margherita"))
@@ -176,7 +176,7 @@ class GeneralTests {
 
   def testPizzaInferenceWithSignature(proofGenerator: ISignatureBasedProofGenerator[OWLEntity,OWLAxiom,OWLOntology])
   : Unit = {
-    val ontology = ontologyManager.loadOntologyFromOntologyDocument(new File("resources/pizza.owl"))
+    val ontology = ontologyManager.loadOntologyFromOntologyDocument(new File(Thread.currentThread().getContextClassLoader.getResource("pizza.owl").getPath))
     val factory = ontologyManager.getOWLDataFactory
 
     val lhs = factory.getOWLClass(
