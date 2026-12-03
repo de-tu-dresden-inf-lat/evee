@@ -126,7 +126,7 @@ public class LetheProofGenerator extends AbstractSimpleOWLProofGenerator {
             throw new ProofGenerationCancelledException("Proof generation cancelled");
         }
 
-        logger.info("Subsumption to be proven: "+owlClass+ " subsumed by "+owlClass1);
+        logger.info("Subsumption to be proven: {} subsumed by {}", owlClass, owlClass1);
 
         if (subsumptionCanBeFound(interpolant, owlClass, owlClass1)) {
             logger.debug("Subsumption holds.");
@@ -169,11 +169,9 @@ public class LetheProofGenerator extends AbstractSimpleOWLProofGenerator {
             throw new ProofGenerationCancelledException("Proof generation cancelled");
         }
 
-        logger.trace("interpolant:");
-        logger.trace(""+interpolant.getLogicalAxioms(Imports.INCLUDED));
-
-        logger.debug("subsumption "+owlClassA+" by "+owlClassB+": "+ subsumptionCanBeFound(interpolant, owlClassA, owlClassB));
-        logger.debug("subsumption "+owlClassB+" by "+owlClassA+": "+ subsumptionCanBeFound(interpolant, owlClassB, owlClassA));
+        logger.trace("interpolant: {}", interpolant.getLogicalAxioms(Imports.INCLUDED));
+        logger.debug("subsumption {} by {}: {}", owlClassA, owlClassB, subsumptionCanBeFound(interpolant, owlClassA, owlClassB));
+        logger.debug("subsumption {} by {}: {}", owlClassB, owlClassA, subsumptionCanBeFound(interpolant, owlClassB, owlClassA));
 
         if (subsumptionCanBeFound(interpolant, owlClassA, owlClassB) && subsumptionCanBeFound(interpolant, owlClassB, owlClassA)) {
             System.out.println("Equivalence holds.");
@@ -253,7 +251,7 @@ public class LetheProofGenerator extends AbstractSimpleOWLProofGenerator {
                 if(cancelled)
                     return;
                 if(!proof.hasInferenceFor(premise)) {
-                    logger.trace(""+inference);
+                    logger.trace("{}", inference);
                     if(currentJustification.containsAxiom(premise))
                         missing.add(new Inference<>(premise, ASSERTED_RULE, Collections.emptyList()));
                     else if(premise instanceof OWLSubPropertyAxiom){
@@ -299,11 +297,11 @@ public class LetheProofGenerator extends AbstractSimpleOWLProofGenerator {
     
     private OWLOntology computeCurrentJustification(OWLAxiom axiom) {
         assertOntologySet();
-        logger.trace("Ontology:");
-        logger.trace(SimpleOWLFormatter.format(ontology));
+        if (logger.isTraceEnabled())
+            logger.trace("Ontology:\n{}", SimpleOWLFormatter.format(ontology));
         OWLOntology currentJustification = justify(ontology, axiom);
-        logger.trace("Justification:");
-        logger.trace(SimpleOWLFormatter.format(currentJustification));
+        if (logger.isTraceEnabled())
+            logger.trace("Justification:\n{}", SimpleOWLFormatter.format(currentJustification));
         return currentJustification;
     }
 
@@ -507,8 +505,8 @@ public class LetheProofGenerator extends AbstractSimpleOWLProofGenerator {
             Set<Expression> premises = JavaConverters.setAsJavaSet(derivation.premisses().toSet());
             Set<Expression> conclusions = JavaConverters.setAsJavaSet(derivation.conclusions().toSet());
 
-            logger.trace("premises: "+premises);
-            logger.trace("conclusions: "+conclusions);
+            logger.trace("premises: {}", premises);
+            logger.trace("conclusions: {}", conclusions);
 
             if (!isRawInferenceAcceptable(premises, conclusions)) {
                 continue;
@@ -521,7 +519,8 @@ public class LetheProofGenerator extends AbstractSimpleOWLProofGenerator {
                     return inferences;
 
                 OWLAxiom premiseAxiom = (OWLAxiom) letheClauseToOwlAxiom(currentJustification, premise);
-                logger.trace("premise "+premise+" becomes "+SimpleOWLFormatter.format(premiseAxiom));
+                if (logger.isTraceEnabled())
+                    logger.trace("premise {} becomes {}", premise, SimpleOWLFormatter.format(premiseAxiom));
                 if(derivation.getRuleName().equals(LETHE_ROLE_RESOLUTION_RULE) && premise instanceof ConceptClause) {
 
                     Set<Concept> definers = new HashSet<>();
@@ -533,14 +532,15 @@ public class LetheProofGenerator extends AbstractSimpleOWLProofGenerator {
                                 definers.add(literal.concept());
                         }
                     }
-                    logger.trace("literals: ${literals}");
-                    logger.trace("definers: ${definers}");
+                    logger.trace("literals: {}", literals);
+                    logger.trace("definers: {}", definers);
                     if(definers.size()==literals.size()){
                         inferences.addAll(createDefinerRules(currentJustification, definers, translatingVisitor));
                     }
                 }
                 inferencePremisesAxioms.add(removeDefiners(dataFactory, translatingVisitor, premiseAxiom));
-                logger.trace(" becomes "+SimpleOWLFormatter.format(removeDefiners(dataFactory, translatingVisitor, premiseAxiom)));
+                if (logger.isTraceEnabled())
+                    logger.trace(" becomes {}", SimpleOWLFormatter.format(removeDefiners(dataFactory, translatingVisitor, premiseAxiom)));
             }
 
             if(derivation.getRuleName().equals(LETHE_RESOLUTION_RULE) || derivation.getRuleName().equals(LETHE_MONOTONICITY))
@@ -552,14 +552,10 @@ public class LetheProofGenerator extends AbstractSimpleOWLProofGenerator {
                 continue;
             }
 
-            logger.trace("inference rule translated:");
-            logger.trace(""+new Inference<>(removeDefiners(dataFactory, translatingVisitor, conclusionAxiom),
-                    translateRuleName(derivation.getRuleName()),
-                    inferencePremisesAxioms));
-
-            inferences.add(new Inference<>(removeDefiners(dataFactory, translatingVisitor, conclusionAxiom),
-                                           translateRuleName(derivation.getRuleName()),
-                                           inferencePremisesAxioms));
+            Inference<OWLAxiom> inference = new Inference<>(removeDefiners(dataFactory, translatingVisitor, conclusionAxiom),
+                    translateRuleName(derivation.getRuleName()), inferencePremisesAxioms);
+            logger.trace("inference rule translated: {}", inference);
+            inferences.add(inference);
         }
 
         return inferences;
