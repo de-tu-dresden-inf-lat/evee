@@ -50,8 +50,12 @@ public class C11LaconicGCICountEvaluator implements IInferenceEvaluator<OWLAxiom
 		// TODO: replace by Justifier interface to be able to switch between HermiT and ELK?
 		// #51: to improve performance, instead of computing all justifications and filtering out the preferred laconic ones,
 		// compute only a single justification here
-		return (double) unfoldFreshNames(OWLTools.computeJustification(deltaPlus, inf.getConclusion()), sig).stream().
-				filter(ax -> ax instanceof OWLSubClassOfAxiom).filter(ax -> ((OWLSubClassOfAxiom) ax).getSubClass().isAnonymous()).count();
+		Set<OWLAxiom> laconic = unfoldFreshNames(OWLTools.computeJustification(deltaPlus, inf.getConclusion()), sig);
+		// C ⊑ D together with D ⊑ C is the equivalence C ≡ D, no GCI
+		return (double) laconic.stream().filter(ax -> ax instanceof OWLSubClassOfAxiom).map(ax -> (OWLSubClassOfAxiom) ax)
+				.filter(ax -> ax.getSubClass().isAnonymous())
+				.filter(ax -> !laconic.contains(OWLTools.odf.getOWLSubClassOfAxiom(ax.getSuperClass(), ax.getSubClass())))
+				.count();
 //		Set<? extends Set<? extends OWLAxiom>> just = OWLTools.computeJustifications(deltaPlus, inf.getConclusion());
 //		return just.stream().map(j -> unfoldFreshNames(j, sig)).filter(j -> isLaconic(j, inf.getConclusion()))
 //				.mapToDouble(j -> j.stream().filter(ax -> ax instanceof OWLSubClassOfAxiom)
@@ -73,13 +77,12 @@ public class C11LaconicGCICountEvaluator implements IInferenceEvaluator<OWLAxiom
 			Collection<OWLAxiom> replaced = new LinkedList<>();
 			for (OWLAxiom ax : j) {
 				Collection<? extends OWLAxiom> newAxioms = ax.accept(splitter);
-				if(newAxioms!=null){
-					if (newAxioms.isEmpty()) {
-						replaced.add(ax);
-					} else {
-						changed = true;
-						replaced.addAll(newAxioms);
-					}
+				// null: the splitter keeps the axiom as it is
+				if (newAxioms == null || newAxioms.isEmpty()) {
+					replaced.add(ax);
+				} else {
+					changed = true;
+					replaced.addAll(newAxioms);
 				}
 			}
 			j = replaced;
