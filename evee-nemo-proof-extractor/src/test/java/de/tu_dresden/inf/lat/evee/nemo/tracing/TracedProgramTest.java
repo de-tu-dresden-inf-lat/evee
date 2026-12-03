@@ -103,7 +103,7 @@ public class TracedProgramTest {
         Map<ECalculus, List<String>> inferenceRules = new EnumMap<>(ECalculus.class);
         inferenceRules.put(ECalculus.ELK, Arrays.asList("R_0", "R_⊤", "R_⊓^-", "R_⊓^+", "R_∃^-", "R_∃^+", "R_⊑", "R_∘", "R_⊥"));
         inferenceRules.put(ECalculus.ENVELOPE, Arrays.asList("C1", "C2", "C3", "C4", "C5", "C10", "C11"));
-        inferenceRules.put(ECalculus.TEXTBOOK, Arrays.asList("CR1", "CR2", "CR3", "CR4", "CR5", "R_⊥ (ELK)"));
+        inferenceRules.put(ECalculus.TEXTBOOK, Arrays.asList("CR1", "CR2", "CR3", "CR4", "CR5", "R_⊥ (ELK)", "domain"));
         inferenceRules.put(ECalculus.HOFMANN, Arrays.asList("Ax", "AndL1", "AndL2", "AndR", "Ex", "Concept", "Ex_⊑", "Top",
                 "Bot", "Ex_⊥", "disjoint", "domain"));
         for (ECalculus calculus : ECalculus.values()) {

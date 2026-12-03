@@ -4,7 +4,7 @@
 % of the EL reasoning calculus published in Fig. 6.2 of 
 % Franz Baader, Ian Horrocks, Carsten Lutz and Uli Sattler:
 % "An Introduction to Description Logic", Cambridge University Press, 2017
-% (slightly extended for role hierarchies and bottom)
+% (slightly extended for role hierarchies, bottom, disjointness and domains)
 %
 % First this ruleset normalises an EL ontology in OWL/RDF encoding.
 % The normalisation coincides with the normalisation of the calculus defined on p143, Fig. 6.1..
@@ -37,6 +37,11 @@ TRIPLE(!C, owl:intersectionOf, !L1), TRIPLE(!L1,rdf:first,?X),
 TRIPLE(!L1,rdf:rest,!L2), TRIPLE(!L2,rdf:first,?Y), TRIPLE(!L2,rdf:rest,rdf:nil),
 TRIPLE(!C,rdfs:subClassOf, owl:Nothing)
 	:- TRIPLE(?X,owl:disjointWith,?Y) .
+
+%% Initialise domain:
+#[name("domain")]
+TRIPLE(!X, owl:someValuesFrom, owl:Thing), TRIPLE(!X, owl:onProperty, ?R), TRIPLE(!X, rdfs:subClassOf, ?C)
+	:- TRIPLE(?R,rdf:type,owl:ObjectProperty), TRIPLE(?R,rdfs:domain, ?C).
 
 %%% Mark classes:
 ClassObject(owl:someValuesFrom) .

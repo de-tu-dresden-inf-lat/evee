@@ -49,10 +49,10 @@ public class DerivationStructureTest {
             "task_disjoint.json", "task_EL.json", "task_EL_simple.json", "task_roleChain_concat.json",
             "task_roleChain_simple.json", "task_roleChain.json", "task_roleInc.json", "task_transProp.json",
             "task00001.json", "task00003.json", "task00024.json", "task00200.json");
-    // as in ProofTest, without task00200, which needs the domain rule, see textbookHasNoDomainRule
+    // as in ProofTest
     private static final List<String> TASKS_TEXTBOOK = Arrays.asList(
             "task_disjoint.json", "task_EL.json", "task_EL_simple.json", "task00001.json", "task00003.json",
-            "task_roleInc.json", "task00024.json");
+            "task_roleInc.json", "task00024.json", "task00200.json");
     // without role chains and transitivity, which the Hofmann calculus doesn't support
     private static final List<String> TASKS_HOFMANN = Arrays.asList(
             "task_disjoint.json", "task_EL.json", "task_EL_simple.json", "task_roleInc.json", "task00001.json",
@@ -149,13 +149,6 @@ public class DerivationStructureTest {
                             .filter(ProofTools::isAsserted).map(IInference::getConclusion).collect(Collectors.toSet()));
             }
         }
-    }
-
-    /** A ⊑ ∃r.A, domain(r) = B entail A ⊑ B, but textbook.rls has no rule for domains */
-    @Test(expected = ProofNotSupportedException.class)
-    public void textbookHasNoDomainRule() throws Exception {
-        IInference<OWLAxiom> task = readTask("task00200.json");
-        generator(ontology(task.getPremises().toArray(new OWLAxiom[0])), ECalculus.TEXTBOOK).getProof(task.getConclusion());
     }
 
     @Test(expected = ProofNotSupportedException.class)

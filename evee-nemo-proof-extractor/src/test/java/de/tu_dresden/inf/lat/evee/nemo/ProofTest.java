@@ -75,9 +75,6 @@ public class ProofTest {
         "task00003.json",
         "task_roleInc.json",
         "task00024.json",
-        "task00001.json",
-        "task00003.json",
-        "task00024.json",
         "task00200.json"
     };
 
