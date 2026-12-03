@@ -12,7 +12,7 @@ import org.semanticweb.owlapi.apibinding.OWLManager
 import org.semanticweb.owlapi.model._
 import org.semanticweb.owlapi.reasoner.OWLReasoner
 import de.tu_dresden.inf.lat.prettyPrinting.formatting.{ParsableOWLFormatter, SimpleOWLFormatter, SimpleOWLFormatterCl}
-import de.tu_dresden.inf.lat.evee.proofs.data.exceptions.ProofGenerationFailedException
+import de.tu_dresden.inf.lat.evee.proofs.data.exceptions.{ProofGenerationFailedException, ProofNotSupportedException}
 import org.semanticweb.HermiT
 import org.semanticweb.owlapi.model.parameters.Imports
 
@@ -81,8 +81,7 @@ class ForgettingBasedProofGenerator(forgetter: Forgetter,
       logger.debug(s"is entailed by ${ontology.getLogicalAxioms().asScala.map(formatter.format(_))}")
 
       val reasoner = new HermiT.Reasoner.ReasonerFactory().createReasoner(ontology)
-
-      reasoner.isEntailed(axiom)
+      try reasoner.isEntailed(axiom) finally reasoner.dispose()
     })
   }
 
@@ -159,6 +158,10 @@ class ForgettingBasedProofGenerator(forgetter: Forgetter,
   var maxSet: Boolean = false
 
   protected def prove(): IProof[OWLAxiom] = {
+
+    if (!supportsProof(toProve))
+      throw new ProofNotSupportedException(s"${toProve} is not entailed by the part of the ontology supported by "
+        + filter.getClass.getSimpleName)
 
     canceled = false
 

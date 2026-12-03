@@ -3,10 +3,11 @@ package scala.de.tu_dresden.inf.lat.evee.eliminationProofs.fame
 import de.tu_dresden.inf.lat.evee.eliminationProofs.{FameBasedHeuristicProofGenerator, FameBasedSizeMinimalProofGenerator, FameBasedSymbolMinimalProofGenerator, FameBasedWeightedSizeMinimalProofGenerator}
 import de.tu_dresden.inf.lat.evee.general.tools.BasicProgressBar
 import de.tu_dresden.inf.lat.evee.proofs.data.Inference
+import de.tu_dresden.inf.lat.evee.proofs.data.exceptions.ProofNotSupportedException
 import de.tu_dresden.inf.lat.evee.proofs.interfaces.IProofGenerator
 import de.tu_dresden.inf.lat.evee.proofs.tools.evaluators.CorrectnessEvaluator
 import de.tu_dresden.inf.lat.prettyPrinting.formatting.SimpleOWLFormatterCl
-import org.junit.Assert.assertEquals
+import org.junit.Assert.{assertEquals, fail}
 import org.junit.Test
 import org.semanticweb.owlapi.apibinding.OWLManager
 import org.semanticweb.owlapi.model.{AddImport, IRI, OWLAxiom, OWLOntology}
@@ -244,39 +245,24 @@ class DiscoveredFameBugsTests {
     }
   }
 
-  // Issue #39
+  /**
+   * As Country ⊑ DomainConcept in the pizza ontology (#35): only Country ≡ DomainConcept ⊓ {a, b} entails it, and
+   * ALC has no nominals
+   */
   @Test
-  def testPizzaBug2Size(): Unit = {
-
-    val manager = OWLManager.createOWLOntologyManager()
-    val factory = manager.getOWLDataFactory()
-    val ontology = manager.loadOntology(IRI.create("http://protege.stanford.edu/ontologies/pizza/pizza.owl"))
-
-    val axiom = factory.getOWLSubClassOfAxiom(
-      factory.getOWLClass(IRI.create("http://www.co-ode.org/ontologies/pizza/pizza.owl#Country")),
-      factory.getOWLClass(IRI.create("http://www.co-ode.org/ontologies/pizza/pizza.owl#DomainConcept"))
-    )
-
-    val proofGenerator = new FameBasedSizeMinimalProofGenerator()
-    proofGenerator.setOntology(ontology)
-    print(proofGenerator.getProof(axiom))
-  }
-
-  @Test
-  def testPizzaBug2WeightedSize(): Unit = {
-
-    val manager = OWLManager.createOWLOntologyManager()
-    val factory = manager.getOWLDataFactory()
-    val ontology = manager.loadOntology(IRI.create("http://protege.stanford.edu/ontologies/pizza/pizza.owl"))
-
-    val axiom = factory.getOWLSubClassOfAxiom(
-      factory.getOWLClass(IRI.create("http://www.co-ode.org/ontologies/pizza/pizza.owl#Country")),
-      factory.getOWLClass(IRI.create("http://www.co-ode.org/ontologies/pizza/pizza.owl#DomainConcept"))
-    )
-
-    val proofGenerator = new FameBasedWeightedSizeMinimalProofGenerator()
-    proofGenerator.setOntology(ontology)
-    print(proofGenerator.getProof(axiom))
+  def notEntailedInALC(): Unit = {
+    val goal = factory.getOWLSubClassOfAxiom(cls("Country"), cls("DomainConcept"))
+    val definition = factory.getOWLEquivalentClassesAxiom(cls("Country"), factory.getOWLObjectIntersectionOf(
+      cls("DomainConcept"), factory.getOWLObjectOneOf(factory.getOWLNamedIndividual(IRI.create("http://ex.org/a")),
+        factory.getOWLNamedIndividual(IRI.create("http://ex.org/b")))))
+    for (generator <- generators)
+      try {
+        generator.setOntology(OWLManager.createOWLOntologyManager().createOntology(Set[OWLAxiom](definition).asJava))
+        generator.getProof(goal)
+        fail(generator.toString)
+      } catch {
+        case _: ProofNotSupportedException =>
+      }
   }
 
 }

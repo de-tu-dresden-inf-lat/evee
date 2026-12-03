@@ -9,7 +9,7 @@ import de.tu_dresden.inf.lat.evee.general.interfaces.{IOWLOntologyFilter, IProgr
 import de.tu_dresden.inf.lat.evee.general.tools.{OWLOntologyFilterTool, ProgressTrackerCollection}
 import de.tu_dresden.inf.lat.prettyPrinting.formatting.{SimpleOWLFormatter, SimpleOWLFormatterCl}
 import de.tu_dresden.inf.lat.evee.proofs.data.Inference
-import de.tu_dresden.inf.lat.evee.proofs.data.exceptions.ProofGenerationCancelledException
+import de.tu_dresden.inf.lat.evee.proofs.data.exceptions.{ProofGenerationCancelledException, ProofNotSupportedException}
 import de.tu_dresden.inf.lat.evee.proofs.interfaces._
 import org.semanticweb.owlapi.apibinding.OWLManager
 import org.semanticweb.owlapi.model._
@@ -91,9 +91,7 @@ class MinimalForgettingBasedProofGenerator(var measure: IProofEvaluator[OWLAxiom
   override def supportsProof(axiom: OWLAxiom): Boolean = {
     knownSupport.getOrElseUpdate(axiom, {
       val reasoner = new org.semanticweb.HermiT.ReasonerFactory().createReasoner(ontology)
-      val result = reasoner.isEntailed(axiom)
-      reasoner.dispose()
-      return result
+      try reasoner.isEntailed(axiom) finally reasoner.dispose()
     })
   }
 
@@ -239,6 +237,10 @@ class MinimalForgettingBasedProofGenerator(var measure: IProofEvaluator[OWLAxiom
   }
 
   private def prove(): IProof[OWLAxiom] = {
+
+    if (!supportsProof(targetAxiom))
+      throw new ProofNotSupportedException(s"${targetAxiom} is not entailed by the part of the ontology supported by "
+        + filter.getClass.getSimpleName)
 
     canceled = false
     bestProofs = Map()
