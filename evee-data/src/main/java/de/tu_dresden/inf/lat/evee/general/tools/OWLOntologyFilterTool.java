@@ -3,6 +3,7 @@ package de.tu_dresden.inf.lat.evee.general.tools;
 import de.tu_dresden.inf.lat.evee.general.interfaces.IOWLOntologyFilter;
 import org.semanticweb.owlapi.apibinding.OWLManager;
 import org.semanticweb.owlapi.model.*;
+import org.semanticweb.owlapi.model.parameters.Imports;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -30,7 +31,7 @@ public class OWLOntologyFilterTool {
     }
 
     /**
-     * @return A copy of the ontology which only contains supported axioms
+     * @return A copy of the ontology and its imports closure which only contains supported axioms
      */
     public OWLOntology filterOntology(){
         assert this.ontology != null;
@@ -40,8 +41,7 @@ public class OWLOntologyFilterTool {
         OWLOntology filteredOntology = null;
         try {
             OWLOntology temporaryOntology = manager.createOntology();
-            this.ontology.getAxioms().forEach(axiom -> {
-                ;
+            this.ontology.getAxioms(Imports.INCLUDED).forEach(axiom -> {
                 if ( (axiom.isOfType(this.filter.getSupportedFromABoxTBoxRBox().toArray(new AxiomType[0])) &&
                         (! axiomIsSupported(
                                 axiom, this.filter.getSupportedAxiomTypes(),

@@ -2,12 +2,17 @@ package scala.de.tu_dresden.inf.lat.evee.eliminationProofs.fame
 
 import de.tu_dresden.inf.lat.evee.eliminationProofs.{FameBasedHeuristicProofGenerator, FameBasedSizeMinimalProofGenerator, FameBasedSymbolMinimalProofGenerator, FameBasedWeightedSizeMinimalProofGenerator}
 import de.tu_dresden.inf.lat.evee.general.tools.BasicProgressBar
+import de.tu_dresden.inf.lat.evee.proofs.data.Inference
+import de.tu_dresden.inf.lat.evee.proofs.interfaces.IProofGenerator
+import de.tu_dresden.inf.lat.evee.proofs.tools.evaluators.CorrectnessEvaluator
 import de.tu_dresden.inf.lat.prettyPrinting.formatting.SimpleOWLFormatterCl
+import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.semanticweb.owlapi.apibinding.OWLManager
-import org.semanticweb.owlapi.model.IRI
+import org.semanticweb.owlapi.model.{AddImport, IRI, OWLAxiom, OWLOntology}
 
 import java.io.File
+import scala.collection.JavaConverters._
 import scala.io.Source
 
 class DiscoveredFameBugsTests {
@@ -204,31 +209,39 @@ class DiscoveredFameBugsTests {
   }
 
 
-  // based on bug observed in protege plugin
-  @Test
-  def wineBug1(): Unit ={
-    val proofGenerator = new FameBasedSizeMinimalProofGenerator()
+  private val factory = OWLManager.getOWLDataFactory()
+  private def cls(name: String) = factory.getOWLClass(IRI.create("http://ex.org/" + name))
+  private val r = factory.getOWLObjectProperty(IRI.create("http://ex.org/r"))
+
+  private def generators: Seq[IProofGenerator[OWLAxiom, OWLOntology]] = Seq(new FameBasedHeuristicProofGenerator(),
+    new FameBasedSymbolMinimalProofGenerator(), new FameBasedSizeMinimalProofGenerator(),
+    new FameBasedWeightedSizeMinimalProofGenerator())
+
+  /** an ontology that imports the given axioms */
+  private def importing(axioms: OWLAxiom*): OWLOntology = {
     val manager = OWLManager.createOWLOntologyManager()
-    val ontology = manager
-      .loadOntology(IRI.create("http://www.w3.org/TR/owl-guide/wine.rdf"));
-    val factory = manager.getOWLDataFactory()
+    val imported = IRI.create("http://ex.org/imported")
+    manager.createOntology(axioms.toSet[OWLAxiom].asJava, imported)
+    val ontology = manager.createOntology(IRI.create("http://ex.org/main"))
+    manager.applyChange(new AddImport(ontology, factory.getOWLImportsDeclaration(imported)))
+    ontology
+  }
 
-    val lhs = factory.getOWLClass(IRI.create("http://www.w3.org/TR/2003/PR-owl-guide-20031209/food#Wine"))
-    val rhs = factory.getOWLClass(IRI.create("http://www.w3.org/TR/2003/PR-owl-guide-20031209/food#PotableLiquid"))
-
-    val otherWine = factory.getOWLClass(IRI.create("http://www.w3.org/TR/2003/PR-owl-guide-20031209/wine#Wine"))
-
-
-    val formatter = new SimpleOWLFormatterCl()
-    formatter.setReferenceOntology(ontology)
-    println("lhs wine: "+formatter.format(lhs))
-    println("other wine: "+formatter.format(otherWine))
-
-
-    proofGenerator.setOntology(ontology)
-    val proof = proofGenerator.proveSubsumption(lhs,rhs)
-
-    println(proof)
+  /** A ⊑ ∃r.B, A ⊑ ∀r.C, ∃r.(B ⊓ C) ⊑ D entail A ⊑ D, also if they are imported, as in the wine ontology (#35) */
+  @Test
+  def importedAxioms(): Unit = {
+    val goal = factory.getOWLSubClassOfAxiom(cls("A"), cls("D"))
+    val axioms = Seq[OWLAxiom](
+      factory.getOWLSubClassOfAxiom(cls("A"), factory.getOWLObjectSomeValuesFrom(r, cls("B"))),
+      factory.getOWLSubClassOfAxiom(cls("A"), factory.getOWLObjectAllValuesFrom(r, cls("C"))),
+      factory.getOWLSubClassOfAxiom(factory.getOWLObjectSomeValuesFrom(r,
+        factory.getOWLObjectIntersectionOf(cls("B"), cls("C"))), cls("D")))
+    val evaluator = new CorrectnessEvaluator()
+    evaluator.setTask(new Inference[OWLAxiom](goal, "task", axioms.asJava))
+    for (generator <- generators) {
+      generator.setOntology(importing(axioms: _*))
+      assertEquals(generator.toString, 1d, evaluator.evaluate(generator.getProof(goal)), 0d)
+    }
   }
 
   // Issue #39

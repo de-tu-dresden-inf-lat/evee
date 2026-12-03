@@ -10,11 +10,13 @@ import de.tu_dresden.inf.lat.evee.general.tools.{BasicProgressBar, OWLOntologyFi
 import de.tu_dresden.inf.lat.prettyPrinting.formatting.SimpleOWLFormatter
 import de.tu_dresden.inf.lat.evee.proofs.interfaces.{IProofGenerator, ISignatureBasedProofGenerator, ISimpleProofGenerator, ISimpleSignatureBasedProofGenerator}
 import de.tu_dresden.inf.lat.evee.proofs.proofGenerators.OWLSignatureBasedMinimalTreeProofGenerator
+import de.tu_dresden.inf.lat.evee.proofs.data.Inference
+import de.tu_dresden.inf.lat.evee.proofs.tools.evaluators.CorrectnessEvaluator
 import org.junit.Assert.{assertEquals, assertFalse}
 import org.junit.{Before, Test}
 import org.semanticweb.owlapi.apibinding.OWLManager
 import org.semanticweb.owlapi.model.parameters.Imports
-import org.semanticweb.owlapi.model.{IRI, OWLAxiom, OWLClass, OWLEntity, OWLOntology, OWLOntologyManager}
+import org.semanticweb.owlapi.model.{AddImport, IRI, OWLAxiom, OWLClass, OWLEntity, OWLOntology, OWLOntologyManager}
 import uk.ac.man.cs.lethe.internal.dl.datatypes.OntologyFilter
 
 import java.io.File
@@ -105,17 +107,27 @@ class GeneralTests {
     //testLubmInference(proofGenerator)
   }
 
+  /** the axioms of the food ontology that entail BlandFishCourse ⊑ FishCourse, imported as in the wine ontology (#60) */
   def testWineInference(proofGenerator: ISimpleProofGenerator[OWLClass,OWLAxiom,OWLOntology]): Unit = {
-    val ontology = ontologyManager.loadOntologyFromOntologyDocument(IRI.create("http://www.w3.org/TR/owl-guide/wine.rdf"))
     val factory = ontologyManager.getOWLDataFactory
+    def food(name: String) = factory.getOWLClass(IRI.create("http://www.w3.org/TR/2003/PR-owl-guide-20031209/food#" + name))
+    val hasFood = factory.getOWLObjectProperty(IRI.create("http://www.w3.org/TR/2003/PR-owl-guide-20031209/food#hasFood"))
+    val axioms = Set[OWLAxiom](
+      factory.getOWLSubClassOfAxiom(food("BlandFish"), food("Fish")),
+      factory.getOWLEquivalentClassesAxiom(food("BlandFishCourse"), factory.getOWLObjectIntersectionOf(
+        food("MealCourse"), factory.getOWLObjectAllValuesFrom(hasFood, food("BlandFish")))),
+      factory.getOWLEquivalentClassesAxiom(food("FishCourse"), factory.getOWLObjectIntersectionOf(
+        food("MealCourse"), factory.getOWLObjectAllValuesFrom(hasFood, food("Fish")))))
+    val foodIRI = IRI.create("http://www.w3.org/TR/2003/PR-owl-guide-20031209/food")
+    ontologyManager.createOntology(JavaConverters.setAsJavaSet(axioms), foodIRI)
+    val ontology = ontologyManager.createOntology(IRI.create("http://www.w3.org/TR/2003/PR-owl-guide-20031209/wine"))
+    ontologyManager.applyChange(new AddImport(ontology, factory.getOWLImportsDeclaration(foodIRI)))
 
-    val lhs = factory.getOWLClass(IRI.create("http://www.w3.org/TR/2003/PR-owl-guide-20031209/food#BlandFishCourse"))
-    val rhs = factory.getOWLClass(IRI.create("http://www.w3.org/TR/2003/PR-owl-guide-20031209/food#FishCourse"))
-
+    val goal = factory.getOWLSubClassOfAxiom(food("BlandFishCourse"), food("FishCourse"))
     proofGenerator.setOntology(ontology)
-    val proof = proofGenerator.proveSubsumption(lhs,rhs)
-
-    ProofGraphVisualiser.drawProof(proof, "wine-proof-"+proofGenerator.getClass.getSimpleName+".png")
+    val evaluator = new CorrectnessEvaluator()
+    evaluator.setTask(new Inference[OWLAxiom](goal, "task", JavaConverters.seqAsJavaList(axioms.toSeq)))
+    assertEquals(1d, evaluator.evaluate(proofGenerator.proveSubsumption(food("BlandFishCourse"), food("FishCourse"))), 0d)
   }
 
   def testAminoAcid(proofGenerator: ISimpleProofGenerator[OWLClass,OWLAxiom,OWLOntology]): Unit = {
