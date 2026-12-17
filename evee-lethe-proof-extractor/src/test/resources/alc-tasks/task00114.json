@@ -1,0 +1,8 @@
+{
+  "finalConclusion" : "<A> = BOTTOM",
+  "inferences" : [ {
+    "conclusion" : "<A> = BOTTOM",
+    "ruleName" : "generic",
+    "premises" : [ "<A> = ¬TOP" ]
+  } ]
+}

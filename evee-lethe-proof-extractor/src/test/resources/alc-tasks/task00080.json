@@ -1,0 +1,8 @@
+{
+  "finalConclusion" : "<A> <= <B>",
+  "inferences" : [ {
+    "conclusion" : "<A> <= <B>",
+    "ruleName" : "generic",
+    "premises" : [ "<A> = (<C> n E<r>.(<E> u <F>) n E<s>.E<t>.<D>)", "domain(<r>) = <B>" ]
+  } ]
+}

@@ -1,20 +1,25 @@
 import de.tu_dresden.inf.lat.evee.general.data.exceptions.FormattingException;
+import de.tu_dresden.inf.lat.evee.proofs.data.Inference;
 import de.tu_dresden.inf.lat.evee.proofs.data.exceptions.ProofGenerationException;
 import de.tu_dresden.inf.lat.evee.proofs.interfaces.IProof;
 import de.tu_dresden.inf.lat.evee.proofs.lethe.LetheProofGenerator;
 import de.tu_dresden.inf.lat.evee.proofs.lethe.ProofUtils;
 import de.tu_dresden.inf.lat.evee.proofs.lethe.TestTasksRunner;
+import de.tu_dresden.inf.lat.evee.proofs.tools.evaluators.CorrectnessEvaluator;
 import org.junit.Test;
 import org.semanticweb.owlapi.apibinding.OWLManager;
 import org.semanticweb.owlapi.model.*;
 
-import java.io.File;
 import java.io.IOException;
+import java.util.Arrays;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
 
 public class TestProofGeneration {
 
     @Test
-    public void testBasicProof() throws OWLOntologyCreationException, FormattingException, IOException {
+    public void testBasicProof() throws OWLOntologyCreationException, ProofGenerationException {
         OWLOntologyManager man = OWLManager.createOWLOntologyManager();
 
         OWLOntology ontology;
@@ -42,23 +47,18 @@ public class TestProofGeneration {
         LetheProofGenerator proofGenerator = new LetheProofGenerator();
         proofGenerator.setOntology(ontology);
 
-        // Prove that A SubClassOf C
-        try{
-            IProof<OWLAxiom> proof = proofGenerator.proveSubsumption(A, C);
-            ProofUtils.showProof(proof);
-        }
-        catch (ProofGenerationException e){
-            System.out.println("Test failed: " + e);
-        }
+        IProof<OWLAxiom> proof = proofGenerator.proveSubsumption(A, C);
+        CorrectnessEvaluator evaluator = new CorrectnessEvaluator();
+        evaluator.setTask(new Inference<>(df.getOWLSubClassOfAxiom(A, C), "task", Arrays.asList(ax1, ax2)));
+        assertEquals(1d, evaluator.evaluate(proof), 0d);
 
 
     }
 
     @Test
     public void testTask00002() throws FormattingException, IOException {
-        File taskFile = new File("../evaluation-data/alc-tasks/task00002.json");
-        IProof<OWLAxiom> proof = TestTasksRunner.runTask(taskFile.toString());
-        assert proof!=null;
+        IProof<OWLAxiom> proof = TestTasksRunner.runTask("src/test/resources/alc-tasks/task00002.json");
+        assertNotNull(proof);
         ProofUtils.showProof(proof);
     }
 

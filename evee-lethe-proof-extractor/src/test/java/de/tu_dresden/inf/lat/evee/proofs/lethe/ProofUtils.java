@@ -24,8 +24,8 @@ public class ProofUtils {
 
 
 
-        JsonProofWriter<OWLAxiom> proofWriter = JsonProofWriter.getInstance();
-        proofWriter.writeToFile(proof, "unoptimised proof");
+        if (outputToFile)
+            JsonProofWriter.<OWLAxiom>getInstance().writeToFile(proof, "unoptimised proof");
 
         System.out.println("\nShowing proof...\n============================================================");
         System.out.println(proof);

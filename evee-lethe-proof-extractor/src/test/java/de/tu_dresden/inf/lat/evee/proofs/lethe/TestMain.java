@@ -16,7 +16,7 @@ import org.semanticweb.owlapi.model.OWLAxiom;
 
 public class TestMain {
     public static void main(String[] args) {
-        findFails(Paths.get("../evaluation-data/alc-tasks"));
+        findFails(Paths.get("src/test/resources/alc-tasks"));
     }
 
     private static void runTestingTask(Path taskPath) {

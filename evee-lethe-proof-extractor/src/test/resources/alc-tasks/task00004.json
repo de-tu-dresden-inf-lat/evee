@@ -1,0 +1,8 @@
+{
+  "finalConclusion" : "<A> <= <B>",
+  "inferences" : [ {
+    "conclusion" : "<A> <= <B>",
+    "ruleName" : "generic",
+    "premises" : [ "<C> <= <B>", "<D> <= <E>", "<D> = (<F> u (<G> n ¬<H>))", "<A> = (<K> u <L> u <M> u <I> u <C> u <J> u (<N> n E<r>.<F>))", "disjoint(<E>, <F>)", "<I> = (<B> n E<r>.<O>)", "<J> = (<B> n E<r>.<P>)", "<K> = (<B> n E<r>.<Q>)", "<L> = (<B> n E<r>.<R>)", "<M> = (<B> n E<r>.<S>)" ]
+  } ]
+}
