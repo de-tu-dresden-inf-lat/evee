@@ -6,15 +6,15 @@ import de.tu_dresden.inf.lat.evee.proofs.lethe.LetheProofGenerator;
 import de.tu_dresden.inf.lat.evee.proofs.lethe.ProofUtils;
 import de.tu_dresden.inf.lat.evee.proofs.lethe.TestTasksRunner;
 import de.tu_dresden.inf.lat.evee.proofs.tools.evaluators.CorrectnessEvaluator;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 import org.semanticweb.owlapi.apibinding.OWLManager;
 import org.semanticweb.owlapi.model.*;
 
 import java.io.IOException;
 import java.util.Arrays;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 public class TestProofGeneration {
 

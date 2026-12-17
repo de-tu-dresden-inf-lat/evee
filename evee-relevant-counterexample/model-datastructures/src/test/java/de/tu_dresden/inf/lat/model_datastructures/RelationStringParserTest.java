@@ -1,12 +1,13 @@
 package de.tu_dresden.inf.lat.model_datastructures;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import de.tu_dresden.inf.lat.exceptions.ParsingException;
 import de.tu_dresden.inf.lat.model.data.Element;
@@ -103,38 +104,34 @@ public class RelationStringParserTest {
 		assertEquals(relations, parsedRelations);
 	}
 
-	@Test(expected = ParsingException.class)
-	public void test4() throws ParsingException {
+	@Test
+	public void test4() {
 		String relationsStr = "<--has-child--> e";
-		RelationStringParser.parse(relationsStr);
-
+		assertThrows(ParsingException.class, () -> RelationStringParser.parse(relationsStr));
 	}
 
-	@Test(expected = AssertionError.class)
-	public void test5() throws ParsingException {
+	@Test
+	public void test5() {
 		String relationsStr = "e <-has-child--> e";
-		assertEquals(" <-has-child- -> e", RelationStringParser.parse(relationsStr).toString());
+		assertThrows(AssertionError.class, () -> RelationStringParser.parse(relationsStr));
 	}
 
-	@Test(expected = AssertionError.class)
-	public void test6() throws ParsingException {
+	@Test
+	public void test6() {
 		String relationsStr = "d ---has-child-> e";
-		assertEquals(" -has-child-> -- e", RelationStringParser.parse(relationsStr).toString());
-
+		assertThrows(AssertionError.class, () -> RelationStringParser.parse(relationsStr));
 	}
 
-	@Test(expected = AssertionError.class)
-	public void test7() throws ParsingException {
+	@Test
+	public void test7() {
 		String relationsStr = "d <-has-child-- e";
-		assertEquals(" <-has-child- - e", RelationStringParser.parse(relationsStr).toString());
-
+		assertThrows(AssertionError.class, () -> RelationStringParser.parse(relationsStr));
 	}
 
-	@Test(expected = ParsingException.class)
-	public void test8() throws ParsingException {
+	@Test
+	public void test8() {
 		String relationsStr = "d -has-child-- e";
-		RelationStringParser.parse(relationsStr);
-
+		assertThrows(ParsingException.class, () -> RelationStringParser.parse(relationsStr));
 	}
 
 }

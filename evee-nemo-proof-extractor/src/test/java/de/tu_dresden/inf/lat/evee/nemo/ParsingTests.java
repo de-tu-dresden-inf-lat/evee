@@ -7,9 +7,9 @@ import de.tu_dresden.inf.lat.evee.proofs.data.Inference;
 import de.tu_dresden.inf.lat.evee.proofs.interfaces.IInference;
 import de.tu_dresden.inf.lat.evee.proofs.data.exceptions.ProofNotSupportedException;
 
-import static org.junit.Assert.assertArrayEquals;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.Arrays;
 import java.util.Collections;
@@ -19,7 +19,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Timeout;
 import org.semanticweb.owlapi.apibinding.OWLManager;
 import org.semanticweb.owlapi.model.IRI;
 import org.semanticweb.owlapi.model.OWLClassExpression;
@@ -255,7 +256,8 @@ public class ParsingTests {
     }
 
     // the parsing base holds all triples with placeholders, which for derivation structures is a whole ontology
-    @Test(timeout = 10000)
+    @Test
+    @Timeout(10)
     public void TestManyPlaceholders() throws ConceptTranslationError, ProofNotSupportedException{
         int n = 20000;
         Set<List<String>> parsingBase = new HashSet<>();

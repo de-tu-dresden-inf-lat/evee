@@ -12,8 +12,8 @@ import de.tu_dresden.inf.lat.evee.proofs.interfaces.{IProofGenerator, ISignature
 import de.tu_dresden.inf.lat.evee.proofs.proofGenerators.OWLSignatureBasedMinimalTreeProofGenerator
 import de.tu_dresden.inf.lat.evee.proofs.data.Inference
 import de.tu_dresden.inf.lat.evee.proofs.tools.evaluators.CorrectnessEvaluator
-import org.junit.Assert.{assertEquals, assertFalse}
-import org.junit.{Before, Test}
+import org.junit.jupiter.api.Assertions.{assertEquals, assertFalse}
+import org.junit.jupiter.api.{BeforeEach, Test}
 import org.semanticweb.owlapi.apibinding.OWLManager
 import org.semanticweb.owlapi.model.parameters.Imports
 import org.semanticweb.owlapi.model.{AddImport, IRI, OWLAxiom, OWLClass, OWLEntity, OWLOntology, OWLOntologyManager}

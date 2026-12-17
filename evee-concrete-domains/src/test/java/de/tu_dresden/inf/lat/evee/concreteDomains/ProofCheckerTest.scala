@@ -10,8 +10,8 @@ import de.tu_dresden.inf.lat.evee.proofs.data.{Inference, Proof}
 import de.tu_dresden.inf.lat.evee.proofs.interfaces.IInference
 import de.tu_dresden.inf.lat.evee.proofs.tools.ProofTools
 import org.apache.commons.math3.fraction.BigFraction
-import org.junit.Assert.assertTrue
-import org.junit.Test
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
 import org.semanticweb.owlapi.apibinding.OWLManager
 import org.semanticweb.owlapi.model.{IRI, OWLAxiom, OWLClass, OWLDataProperty, OWLOntology}
 
@@ -48,8 +48,8 @@ class ProofCheckerTest {
 
   /** the problems found are exactly one for each expected message part */
   private def assertProblems(found: List[String], expected: String*): Unit =
-    assertTrue("problems found:\n" + found.mkString("\n"),
-      found.size == expected.size && expected.forall(part => found.exists(_.contains(part))))
+    assertTrue(found.size == expected.size && expected.forall(part => found.exists(_.contains(part))),
+      "problems found:\n" + found.mkString("\n"))
 
   /** A ⊑ C0 (x = 5) implies A ⊑ C1 (x > 3), and C1 ⊑ B */
   private val correct = Seq(

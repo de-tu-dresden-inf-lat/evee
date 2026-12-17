@@ -5,8 +5,8 @@ import de.tu_dresden.inf.lat.counterExample.RefinerMapper;
 import de.tu_dresden.inf.lat.model.data.Element;
 import de.tu_dresden.inf.lat.model.data.Relation;
 import de.tu_dresden.inf.lat.model.data.RelationDirection;
-import org.junit.Assert;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
 import org.semanticweb.owlapi.apibinding.OWLManager;
 import org.semanticweb.owlapi.model.IRI;
 import org.semanticweb.owlapi.model.OWLDataFactory;
@@ -64,7 +64,7 @@ public class RefinerMapperTest {
         System.out.println("s, initial sim");
         print(s, rm.getSim());
 
-        Assert.assertEquals(rm.getSim().get(r).keySet(), rm.getSim().get(s).keySet());
+        Assertions.assertEquals(rm.getSim().get(r).keySet(), rm.getSim().get(s).keySet());
 
         System.out.println("r, post");
         print(r, rm.getPost());
@@ -72,9 +72,9 @@ public class RefinerMapperTest {
         System.out.println("s, post");
         print(s, rm.getPost());
 
-        Assert.assertEquals(rm.getPost().get(r).keySet(), Sets.newHashSet(v1,v3,v4));
-        Assert.assertEquals(rm.getPost().get(r).get(v3), Sets.newHashSet(v5,v4));
-        Assert.assertEquals(rm.getPost().get(s).keySet(), Sets.newHashSet(v1,v2));
+        Assertions.assertEquals(rm.getPost().get(r).keySet(), Sets.newHashSet(v1,v3,v4));
+        Assertions.assertEquals(rm.getPost().get(r).get(v3), Sets.newHashSet(v5,v4));
+        Assertions.assertEquals(rm.getPost().get(s).keySet(), Sets.newHashSet(v1,v2));
 
         System.out.println("r, pre");
         print(r, rm.getPre());
@@ -82,9 +82,9 @@ public class RefinerMapperTest {
         System.out.println("s, pre");
         print(s, rm.getPre());
 
-        Assert.assertEquals(rm.getPre().get(r).keySet(), Sets.newHashSet(v2,v3,v4,v5));
-        Assert.assertEquals(rm.getPre().get(s).get(v3), Sets.newHashSet(v1));
-        Assert.assertEquals(rm.getPre().get(s).keySet(), Sets.newHashSet(v3,v5));
+        Assertions.assertEquals(rm.getPre().get(r).keySet(), Sets.newHashSet(v2,v3,v4,v5));
+        Assertions.assertEquals(rm.getPre().get(s).get(v3), Sets.newHashSet(v1));
+        Assertions.assertEquals(rm.getPre().get(s).keySet(), Sets.newHashSet(v3,v5));
 
         System.out.println("r, initial remove");
         print(r, rm.getRemove());
@@ -92,8 +92,8 @@ public class RefinerMapperTest {
         System.out.println("s, initial remove");
         print(s, rm.getRemove());
 
-        Assert.assertEquals(rm.getRemove().get(r).get(v3),rm.getRemove().get(r).get(v1));
-        Assert.assertEquals(rm.getRemove().get(s).get(v2),rm.getRemove().get(s).get(v1));
+        Assertions.assertEquals(rm.getRemove().get(r).get(v3),rm.getRemove().get(r).get(v1));
+        Assertions.assertEquals(rm.getRemove().get(s).get(v2),rm.getRemove().get(s).get(v1));
 
         rm.computeSimulation();
 

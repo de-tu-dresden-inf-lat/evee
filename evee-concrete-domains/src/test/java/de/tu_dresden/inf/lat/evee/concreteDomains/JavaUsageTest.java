@@ -6,14 +6,14 @@ import de.tu_dresden.inf.lat.evee.concreteDomains.owlApi.OWLCDProofGenerator;
 import de.tu_dresden.inf.lat.evee.concreteDomains.owlApi.OWLCDReasonerFactory;
 import de.tu_dresden.inf.lat.evee.proofs.interfaces.IProof;
 import de.tu_dresden.inf.lat.evee.proofs.proofGenerators.MinimalTreeProofGenerator;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 import org.semanticweb.owlapi.apibinding.OWLManager;
 import org.semanticweb.owlapi.io.StringDocumentSource;
 import org.semanticweb.owlapi.model.*;
 import org.semanticweb.owlapi.reasoner.InferenceType;
 
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** PACER can be used from Java as the wiki page "Concrete domains" shows. */
 public class JavaUsageTest {
@@ -50,7 +50,7 @@ public class JavaUsageTest {
             assertFalse(proof.getInferences().isEmpty());
             assertTrue(derivations.getInferences().containsAll(proof.getInferences()));
             generator.dispose();
-            assertTrue("the reasoner should still be running", reasoner.isEntailed(axiom));
+            assertTrue(reasoner.isEntailed(axiom), "the reasoner should still be running");
         } finally {
             reasoner.dispose();
         }

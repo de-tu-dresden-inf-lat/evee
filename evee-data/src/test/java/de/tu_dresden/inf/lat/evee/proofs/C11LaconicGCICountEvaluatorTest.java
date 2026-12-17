@@ -2,13 +2,13 @@ package de.tu_dresden.inf.lat.evee.proofs;
 
 import de.tu_dresden.inf.lat.evee.proofs.data.Inference;
 import de.tu_dresden.inf.lat.evee.proofs.tools.evaluators.inferences.C11LaconicGCICountEvaluator;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 import org.semanticweb.owlapi.apibinding.OWLManager;
 import org.semanticweb.owlapi.model.*;
 
 import java.util.Arrays;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
  * The number of laconic GCIs follows the structural transformation and the weakenings of Horridge, Parsia, Sattler:

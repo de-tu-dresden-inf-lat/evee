@@ -7,8 +7,8 @@ import de.tu_dresden.inf.lat.evee.proofs.data.exceptions.ProofNotSupportedExcept
 import de.tu_dresden.inf.lat.evee.proofs.interfaces.IProofGenerator
 import de.tu_dresden.inf.lat.evee.proofs.tools.evaluators.CorrectnessEvaluator
 import de.tu_dresden.inf.lat.prettyPrinting.formatting.SimpleOWLFormatterCl
-import org.junit.Assert.{assertEquals, fail}
-import org.junit.Test
+import org.junit.jupiter.api.Assertions.{assertEquals, fail}
+import org.junit.jupiter.api.Test
 import org.semanticweb.owlapi.apibinding.OWLManager
 import org.semanticweb.owlapi.model.{AddImport, IRI, OWLAxiom, OWLOntology}
 
@@ -241,7 +241,7 @@ class DiscoveredFameBugsTests {
     evaluator.setTask(new Inference[OWLAxiom](goal, "task", axioms.asJava))
     for (generator <- generators) {
       generator.setOntology(importing(axioms: _*))
-      assertEquals(generator.toString, 1d, evaluator.evaluate(generator.getProof(goal)), 0d)
+      assertEquals(1d, evaluator.evaluate(generator.getProof(goal)), 0d, generator.toString)
     }
   }
 

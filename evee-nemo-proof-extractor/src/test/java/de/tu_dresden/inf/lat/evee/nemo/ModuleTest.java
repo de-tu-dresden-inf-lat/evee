@@ -1,9 +1,9 @@
 package de.tu_dresden.inf.lat.evee.nemo;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotSame;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assume.assumeTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 import java.util.Arrays;
 import java.util.HashSet;
@@ -11,8 +11,8 @@ import java.util.List;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicInteger;
 
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.semanticweb.owlapi.apibinding.OWLManager;
 import org.semanticweb.owlapi.model.IRI;
 import org.semanticweb.owlapi.model.OWLAxiom;
@@ -45,7 +45,7 @@ public class ModuleTest {
 
     private OWLOntology ontology;
 
-    @Before
+    @BeforeEach
     public void createOntology() throws Exception {
         OWLOntologyManager manager = OWLManager.createOWLOntologyManager();
         ontology = manager.createOntology(IRI.create("http://ex.org/o"));
@@ -135,16 +135,16 @@ public class ModuleTest {
     @Test
     public void proofFromTheModule() throws Exception {
         String nemo = System.getProperty("nemo.path");
-        assumeTrue("set -Dnemo.path to the Nemo binary to run this test", nemo != null);
+        assumeTrue(nemo != null, "set -Dnemo.path to the Nemo binary to run this test");
         for (ECalculus calculus : ECalculus.values()) {
             NemoProofGenerator generator = new NemoProofGenerator(ontology);
             generator.setCalculus(calculus);
             generator.setNemoExecPath(nemo);
             IProof<OWLAxiom> proof = generator.getProof(goal);
-            assertEquals(calculus.toString(), goal, proof.getFinalConclusion());
+            assertEquals(goal, proof.getFinalConclusion(), calculus.toString());
             for (IInference<OWLAxiom> inference : proof.getInferences())
                 if (ProofTools.isAsserted(inference))
-                    assertTrue(calculus + ": " + inference, needed.contains(inference.getConclusion()));
+                    assertTrue(needed.contains(inference.getConclusion()), calculus + ": " + inference);
         }
     }
 

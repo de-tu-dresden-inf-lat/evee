@@ -50,7 +50,17 @@
         <excludeResourcesInSourceJar>true</excludeResourcesInSourceJar>
         <owl4version>4.5.29</owl4version>
         <owl5version>5.1.19</owl5version>
+        <junit.version>5.14.5</junit.version>
     </properties>
+
+    <dependencies>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <version>${junit.version}</version>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
 
     <build>
         <plugins>

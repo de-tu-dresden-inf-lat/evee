@@ -5,8 +5,8 @@ import java.util.Set;
 
 import de.tu_dresden.inf.lat.counterExample.RedundancyRefiner;
 import de.tu_dresden.inf.lat.evee.general.data.exceptions.ModelGenerationException;
-import org.junit.Ignore;
-import org.junit.Test;
+import org.junit.jupiter.api.Disabled;
+import org.junit.jupiter.api.Test;
 import org.semanticweb.elk.owlapi.ElkReasoner;
 import org.semanticweb.elk.owlapi.ElkReasonerFactory;
 import org.semanticweb.owlapi.apibinding.OWLManager;
@@ -18,7 +18,7 @@ import de.tu_dresden.inf.lat.counterExample.relevantExamplesGenerators.RelevantC
 import de.tu_dresden.inf.lat.model.data.Element;
 import de.tu_dresden.inf.lat.model.tools.ToOWLTools;
 
-import static org.junit.Assert.*;
+import static org.junit.jupiter.api.Assertions.*;
 
 public class ELKCounterModelTest {
 
@@ -27,7 +27,7 @@ public class ELKCounterModelTest {
 	private ELKModelGenerator model;
 	private OWLOntology ontology;
 
-	@Ignore("Raw canonical model is computed relatively fast, instantiating relations takes very long")
+	@Disabled("Raw canonical model is computed relatively fast, instantiating relations takes very long")
 	@Test
 	public void Test3() throws OWLOntologyCreationException {
 		ontology = OWLManager.createOWLOntologyManager().loadOntologyFromOntologyDocument(

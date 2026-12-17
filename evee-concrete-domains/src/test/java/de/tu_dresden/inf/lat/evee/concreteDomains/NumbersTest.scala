@@ -2,8 +2,8 @@ package de.tu_dresden.inf.lat.evee.concreteDomains
 
 import de.tu_dresden.inf.lat.evee.concreteDomains.tools.Numbers
 import org.apache.commons.math3.fraction.BigFraction
-import org.junit.Assert.assertEquals
-import org.junit.Test
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Test
 
 /** Decimal numbers in constraints are read exactly and displayed readably. */
 class NumbersTest {

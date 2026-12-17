@@ -2,7 +2,7 @@ package de.tu_dresden.inf.lat.evee.concreteDomains
 
 import de.tu_dresden.inf.lat.evee.concreteDomains.ReasonerTestSupport.assertSatisfiable
 import de.tu_dresden.inf.lat.evee.concreteDomains.TestOntologies.ontology
-import org.junit.Test
+import org.junit.jupiter.api.Test
 
 /** Decimal numbers are treated exactly: each of these constraint sets has a solution. */
 class ExactArithmeticTest {

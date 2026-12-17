@@ -2,7 +2,7 @@ import java.io.File;
 import java.util.HashSet;
 
 import de.tu_dresden.inf.lat.evee.proofs.tools.evaluators.CorrectnessEvaluator;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 import org.semanticweb.owlapi.apibinding.OWLManager;
 import org.semanticweb.owlapi.model.IRI;
 import org.semanticweb.owlapi.model.OWLAxiom;
@@ -19,7 +19,7 @@ import de.tu_dresden.inf.lat.evee.proofs.json.JsonProofParser;
 import de.tu_dresden.inf.lat.evee.proofs.lethe.LetheProofGenerator;
 import de.tu_dresden.inf.lat.evee.proofs.proofGenerators.MinimalTreeProofGenerator;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 public class DiscoveredBugsTest {
 

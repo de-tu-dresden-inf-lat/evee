@@ -4,8 +4,8 @@ import de.tu_dresden.inf.lat.evee.nemo.ECalculus;
 import de.tu_dresden.inf.lat.evee.nemo.parser.NemoProofParser;
 import de.tu_dresden.inf.lat.evee.proofs.interfaces.IInference;
 import de.tu_dresden.inf.lat.evee.proofs.tools.ProofTools;
-import org.junit.Test;
-import org.junit.rules.TemporaryFolder;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 import org.semanticweb.owlapi.apibinding.OWLManager;
 import org.semanticweb.owlapi.model.IRI;
 import org.semanticweb.owlapi.model.OWLAxiom;
@@ -18,14 +18,14 @@ import java.nio.file.Path;
 import java.util.*;
 import java.util.stream.Collectors;
 
-import static org.junit.Assert.*;
-import static org.junit.Assume.assumeTrue;
+import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 /** Tracing rules are generated from the rule files of the calculi, and leave the results of the programs unchanged. */
 public class TracedProgramTest {
 
-    @org.junit.Rule
-    public final TemporaryFolder folder = new TemporaryFolder();
+    @TempDir
+    Path folder;
 
     private static final String NF = "http://rulewerk.semantic-web.org/normalForm/";
 
@@ -89,9 +89,11 @@ public class TracedProgramTest {
                 Arrays.asList("?evee_anonymous_1", "?P", "?evee_anonymous_2"))), traced.getTracedRules().get("trace_3").getPositiveBodyAtoms());
 
         String text = traced.getText();
-        assertTrue(text, text.contains("trace_2(?C,?R,?D,?Dp,?E) :- R(?C,?R,?D), S(?D,?Dp), nf:subClassEx(?R,?Dp,?E) ."));
-        assertTrue(text, text.contains("trace_1(?X,?Y,?evee_null_C) :- TRIPLE(?X,owl:disjointWith,?Y), "
-                + "TRIPLE(?evee_null_C,owl:intersectionOf,?X), TRIPLE(?evee_null_C,rdfs:subClassOf,owl:Nothing) ."));
+        assertTrue(text.contains("trace_2(?C,?R,?D,?Dp,?E) :- R(?C,?R,?D), S(?D,?Dp), nf:subClassEx(?R,?Dp,?E) ."),
+                text);
+        assertTrue(text.contains("trace_1(?X,?Y,?evee_null_C) :- TRIPLE(?X,owl:disjointWith,?Y), "
+                + "TRIPLE(?evee_null_C,owl:intersectionOf,?X), TRIPLE(?evee_null_C,rdfs:subClassOf,owl:Nothing) ."),
+                text);
         assertEquals(Arrays.asList("trace_1", "trace_2", "trace_3", "TRIPLE"), traced.getExportedPredicates());
         assertFalse(text.contains("out.csv.gz"));
         assertEquals(4 + 3, RuleProgram.parse(text).getRules().size());
@@ -109,12 +111,12 @@ public class TracedProgramTest {
         for (ECalculus calculus : ECalculus.values()) {
             TracedProgram traced = tracedProgram(calculus);
             Set<String> names = traced.getTracedRules().values().stream().map(Rule::getName).collect(Collectors.toSet());
-            assertTrue(calculus + ": " + names, names.containsAll(inferenceRules.get(calculus)));
-            assertTrue(calculus + ": " + traced.getExportedPredicates(),
-                    traced.getExportedPredicates().containsAll(Arrays.asList("TRIPLE", "repOf")));
+            assertTrue(names.containsAll(inferenceRules.get(calculus)), calculus + ": " + names);
+            assertTrue(traced.getExportedPredicates().containsAll(Arrays.asList("TRIPLE", "repOf")),
+                    calculus + ": " + traced.getExportedPredicates());
             int rules = traced.getProgram().getRules().size();
-            assertEquals(calculus.toString(), rules + traced.getTracedRules().size(),
-                    RuleProgram.parse(traced.getText()).getRules().size());
+            assertEquals(rules + traced.getTracedRules().size(),
+                    RuleProgram.parse(traced.getText()).getRules().size(), calculus.toString());
         }
     }
 
@@ -122,13 +124,13 @@ public class TracedProgramTest {
     @Test
     public void sameResultsWithNemo() throws Exception {
         String nemo = System.getProperty("nemo.path");
-        assumeTrue("set -Dnemo.path to the Nemo binary to run this test", nemo != null);
+        assumeTrue(nemo != null, "set -Dnemo.path to the Nemo binary to run this test");
         Map<ECalculus, String> existentialRule = new EnumMap<>(ECalculus.class);
         existentialRule.put(ECalculus.ELK, "R_∃^+");
         existentialRule.put(ECalculus.ENVELOPE, "C4");
         existentialRule.put(ECalculus.TEXTBOOK, "CR5");
         existentialRule.put(ECalculus.HOFMANN, "Ex");
-        Path dir = folder.newFolder().toPath();
+        Path dir = Files.createTempDirectory(folder, "test");
         // A ⊑ ∃r.B, ∃r.(B ⊓ D) ⊑ C, B ⊑ D, so A ⊑ C; E and F are disjoint
         Files.write(dir.resolve("ont.ttl"), ("@prefix : <http://ex.org/> .\n"
                 + "@prefix owl: <http://www.w3.org/2002/07/owl#> .\n"
@@ -145,8 +147,8 @@ public class TracedProgramTest {
             TracedProgram traced = tracedProgram(calculus);
             Set<String> plain = runNemo(nemo, dir, calculus + "-plain", traced.getProgram().withoutExports() + exportMain);
             Set<String> withTracing = runNemo(nemo, dir, calculus + "-traced", traced.getText() + exportMain);
-            assertEquals(calculus.toString(), plain, withTracing);
-            assertTrue(calculus + ": " + plain, plain.contains("http://ex.org/A,http://ex.org/C"));
+            assertEquals(plain, withTracing, calculus.toString());
+            assertTrue(plain.contains("http://ex.org/A,http://ex.org/C"), calculus + ": " + plain);
 
             for (String predicate : traced.getTracedRules().keySet()) {
                 Rule rule = traced.getTracingRule(predicate);
@@ -156,9 +158,10 @@ public class TracedProgramTest {
                 if (rule.getName() != null && rule.getName().equals(existentialRule.get(calculus)) && !facts.isEmpty())
                     existentialRule.put(calculus, null);
                 for (String fact : facts)
-                    assertEquals(calculus + " " + rule.getName() + ": " + fact, tracingAtom.getTerms().size(), fact.split(",").length);
+                    assertEquals(tracingAtom.getTerms().size(), fact.split(",").length,
+                            calculus + " " + rule.getName() + ": " + fact);
             }
-            assertNull(calculus + ": no instance of " + existentialRule.get(calculus), existentialRule.get(calculus));
+            assertNull(existentialRule.get(calculus), calculus + ": no instance of " + existentialRule.get(calculus));
 
             // every instance translates into OWL, and A ⊑ C is derived
             TraceExport export = TraceExport.read(traced, dir.resolve(calculus + "-traced"));
@@ -171,8 +174,9 @@ public class TracedProgramTest {
                     conclusions.add(owl.getConclusion());
             }
             OWLDataFactory factory = OWLManager.getOWLDataFactory();
-            assertTrue(calculus + ": " + conclusions, conclusions.contains(factory.getOWLSubClassOfAxiom(
-                    factory.getOWLClass(IRI.create("http://ex.org/A")), factory.getOWLClass(IRI.create("http://ex.org/C")))));
+            assertTrue(conclusions.contains(factory.getOWLSubClassOfAxiom(
+                    factory.getOWLClass(IRI.create("http://ex.org/A")), factory.getOWLClass(IRI.create("http://ex.org/C")))),
+                    calculus + ": " + conclusions);
         }
     }
 
@@ -194,7 +198,7 @@ public class TracedProgramTest {
         Process process = new ProcessBuilder(nemo, "-I", dir.toString(), "-D", out.toString(), "-o", rules.toString())
                 .redirectErrorStream(true).start();
         String output = new String(process.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
-        assertEquals(name + ":\n" + output, 0, process.waitFor());
+        assertEquals(0, process.waitFor(), name + ":\n" + output);
         return new HashSet<>(Files.readAllLines(out.resolve("main.csv")));
     }
 }

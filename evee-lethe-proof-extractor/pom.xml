@@ -14,11 +14,6 @@
     <artifactId>evee-lethe-proof-extractor</artifactId>
     <name>evee-lethe-proof-extractor</name>
     <dependencies>
-        <dependency>
-            <groupId>org.junit.jupiter</groupId>
-            <artifactId>junit-jupiter-engine</artifactId>
-            <version>5.8.2</version>
-        </dependency>
         <!--        owlapi + hermit-->
         <dependency>
             <groupId>net.sourceforge.owlapi</groupId>

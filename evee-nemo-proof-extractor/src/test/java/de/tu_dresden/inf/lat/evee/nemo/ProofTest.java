@@ -1,17 +1,17 @@
 package de.tu_dresden.inf.lat.evee.nemo;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assume.assumeTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 import java.io.File;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 
-import org.junit.Before;
-import org.junit.Ignore;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Disabled;
+import org.junit.jupiter.api.Test;
 import org.semanticweb.owlapi.apibinding.OWLManager;
 import org.semanticweb.owlapi.model.IRI;
 import org.semanticweb.owlapi.model.OWLAxiom;
@@ -35,9 +35,9 @@ public class ProofTest {
     // the path of the Nemo binary, e.g. mvn test -DskipTests=false -Dnemo.path=/path/to/nmo
     private final String nemoPath = System.getProperty("nemo.path");
 
-    @Before
+    @BeforeEach
     public void requireNemo(){
-        assumeTrue("set -Dnemo.path to the Nemo binary to run these tests", nemoPath != null);
+        assumeTrue(nemoPath != null, "set -Dnemo.path to the Nemo binary to run these tests");
     }
 
     private final String [] taskFiles = {
@@ -137,12 +137,12 @@ public class ProofTest {
             IProof<OWLAxiom> proof = runTask(task, ECalculus.HOFMANN);
             evaluator.setTask(task);
 
-            assertTrue(taskFile, evaluator.evaluate(proof)==1d);
+            assertTrue(evaluator.evaluate(proof)==1d, taskFile);
         }
     }
 
     //for dev purposes
-    //@Ignore("For dev purposes")
+    //@Disabled("For dev purposes")
     @Test
     public void testTask() throws OWLOntologyCreationException, ProofGenerationException{
         IInference<OWLAxiom> task = readTask(  "task00024.json");
@@ -156,7 +156,7 @@ public class ProofTest {
         assertTrue(evaluator.evaluate(proof)==1d);
     }
 
-//    @Ignore("For dev purposes")
+//    @Disabled("For dev purposes")
     @Test
     public void testTask2() throws OWLOntologyCreationException, ProofGenerationException{
         IInference<OWLAxiom> task = readTask(  "task_unsup01.json");
@@ -192,12 +192,13 @@ public class ProofTest {
         for (IInference<OWLAxiom> task : tasks)
             for (ECalculus calculus : ECalculus.values()) {
                 evaluator.setTask(task);
-                assertEquals(calculus + ": " + task.getConclusion(), 1d, evaluator.evaluate(runTask(task, calculus)), 0.0);
+                assertEquals(1d, evaluator.evaluate(runTask(task, calculus)), 0.0,
+                        calculus + ": " + task.getConclusion());
             }
     }
 
     //for dev purposes
-    @Ignore
+    @Disabled
     @Test
     public void exportProofJson() throws Exception{
         IInference<OWLAxiom> task = readTask(  "task_unsup02.json");

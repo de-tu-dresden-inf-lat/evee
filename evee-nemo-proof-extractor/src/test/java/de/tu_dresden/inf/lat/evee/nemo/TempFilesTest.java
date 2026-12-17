@@ -1,9 +1,9 @@
 package de.tu_dresden.inf.lat.evee.nemo;
 
-import static org.junit.Assert.assertArrayEquals;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assume.assumeTrue;
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 import java.io.File;
 import java.nio.charset.StandardCharsets;
@@ -14,11 +14,10 @@ import java.util.Comparator;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Rule;
-import org.junit.Test;
-import org.junit.rules.TemporaryFolder;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 import org.semanticweb.owlapi.apibinding.OWLManager;
 import org.semanticweb.owlapi.model.IRI;
 import org.semanticweb.owlapi.model.OWLAxiom;
@@ -32,27 +31,27 @@ import de.tu_dresden.inf.lat.evee.proofs.data.exceptions.ProofGenerationExceptio
 /** The Nemo proof generator leaves no temporary files, and works with a relative java.io.tmpdir. */
 public class TempFilesTest {
 
-    @Rule
-    public final TemporaryFolder folder = new TemporaryFolder();
+    @TempDir
+    Path folder;
 
     private final String nemo = System.getProperty("nemo.path");
     private final OWLDataFactory factory = OWLManager.getOWLDataFactory();
     private String tmpdir;
 
-    @Before
+    @BeforeEach
     public void saveTmpdir() {
         tmpdir = System.getProperty("java.io.tmpdir");
     }
 
-    @After
+    @AfterEach
     public void restoreTmpdir() {
         System.setProperty("java.io.tmpdir", tmpdir);
     }
 
     @Test
     public void noFilesLeft() throws Exception {
-        assumeTrue("set -Dnemo.path to the Nemo binary to run this test", nemo != null);
-        File temp = folder.newFolder("temp");
+        assumeTrue(nemo != null, "set -Dnemo.path to the Nemo binary to run this test");
+        File temp = Files.createDirectory(folder.resolve("temp")).toFile();
         System.setProperty("java.io.tmpdir", temp.getAbsolutePath());
         proveAC(nemo);
         assertArrayEquals(new String[0], temp.list());
@@ -61,15 +60,15 @@ public class TempFilesTest {
     /** Nemo fails, which a script stands in for */
     @Test
     public void noFilesLeftAfterAnError() throws Exception {
-        assumeTrue("needs a POSIX shell", new File("/bin/sh").canExecute());
-        Path script = folder.newFolder("bin").toPath().resolve("nmo");
+        assumeTrue(new File("/bin/sh").canExecute(), "needs a POSIX shell");
+        Path script = Files.createDirectory(folder.resolve("bin")).resolve("nmo");
         Files.write(script, "#!/bin/sh\nexit 1\n".getBytes(StandardCharsets.UTF_8));
         assertTrue(script.toFile().setExecutable(true));
-        File temp = folder.newFolder("temp");
+        File temp = Files.createDirectory(folder.resolve("temp")).toFile();
         System.setProperty("java.io.tmpdir", temp.getAbsolutePath());
         try {
             proveAC(script.toString());
-            assertTrue("no exception", false);
+            assertTrue(false, "no exception");
         } catch (ProofGenerationException expected) {
         }
         assertArrayEquals(new String[0], temp.list());
@@ -81,15 +80,15 @@ public class TempFilesTest {
      */
     @Test
     public void relativeTmpdir() throws Exception {
-        assumeTrue("set -Dnemo.path to the Nemo binary to run this test", nemo != null);
+        assumeTrue(nemo != null, "set -Dnemo.path to the Nemo binary to run this test");
         Path temp = Files.createTempDirectory(Paths.get("target"), "relativeTmpdir");
         try {
-            assertTrue(temp.toString(), !temp.isAbsolute());
+            assertTrue(!temp.isAbsolute(), temp.toString());
             Process java = new ProcessBuilder(ProcessHandle.current().info().command().orElseThrow(),
                     "-Djava.io.tmpdir=" + temp, "-Dnemo.path=" + nemo, "-cp", System.getProperty("java.class.path"),
                     TempFilesTest.class.getName()).redirectErrorStream(true).start();
             String output = new String(java.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
-            assertEquals(output, 0, java.waitFor());
+            assertEquals(0, java.waitFor(), output);
             assertArrayEquals(new String[0], temp.toFile().list());
         } finally {
             try (Stream<Path> paths = Files.walk(temp)) {

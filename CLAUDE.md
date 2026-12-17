@@ -19,6 +19,8 @@ mvn -pl evee-data test -DskipTests=false -Dtest=JsonProofReadingAndWritingTests
 mvn -pl <module> -am test -DskipTests=false -Dtest=<Class> -Dsurefire.failIfNoSpecifiedTests=false
 ```
 
+All tests use JUnit 5, which every module inherits from the root POM. Maven does not run JUnit 4 tests (`org.junit.Test`) and does not report them as skipped.
+
 Modules depend on their siblings' `${revision}` SNAPSHOT artifacts. With `-pl` and no `-am`, Maven resolves those from `~/.m2`, so upstream changes must be installed first.
 
 To run every test, use `mvn clean install -DskipTests=false`. Add `-Dmaven.test.failure.ignore=true` to keep going after failures.

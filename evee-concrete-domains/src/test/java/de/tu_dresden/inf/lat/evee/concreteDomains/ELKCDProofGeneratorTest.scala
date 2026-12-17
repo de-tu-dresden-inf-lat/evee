@@ -13,8 +13,8 @@ import de.tu_dresden.inf.lat.evee.concreteDomains.owlApi.OWLCDReasonerFactory
 import de.tu_dresden.inf.lat.evee.proofs.data.{Inference, Proof}
 import de.tu_dresden.inf.lat.evee.proofs.interfaces.{IInference, IProof}
 import de.tu_dresden.inf.lat.evee.proofs.proofGenerators.TreeProofGenerator
-import org.junit.Assert.{assertEquals, assertFalse, assertTrue}
-import org.junit.Test
+import org.junit.jupiter.api.Assertions.{assertEquals, assertFalse, assertTrue}
+import org.junit.jupiter.api.Test
 import org.semanticweb.owlapi.apibinding.OWLManager
 import org.semanticweb.owlapi.model.{OWLAxiom, OWLClassExpression, OWLOntology}
 
@@ -57,7 +57,8 @@ class ELKCDProofGeneratorTest {
         inference.getPremises.asScala.map(_.axiom).asJava): IInference[OWLAxiom]).asJava)
     ProofChecker.forOWL(o, constraints, constraintReasoner(extended(o).concreteDomain), goal).assertCorrect(owlProof)
     for (inference <- inferences)
-      assertFalse("an axiom is derived from itself: " + inference, inference.getPremises.contains(inference.getConclusion))
+      assertFalse(inference.getPremises.contains(inference.getConclusion),
+        "an axiom is derived from itself: " + inference)
     TreeProofGenerator.getMinimalTreeSizeProof(extendedProof)
   }
 
@@ -97,11 +98,13 @@ class ELKCDProofGeneratorTest {
     def c(name: String) = owlClass(o, name)
     val goal = sub(c("CurrentPatient"), c("NeedAttention"))
     val added = sub(c("A-pp"), c("PulsePressureLargerThan50mmHG"))
-    assertTrue("the added axiom should be proved", proof(o, goal).getInferences.asScala.exists(_.getConclusion.axiom == added))
+    assertTrue(proof(o, goal).getInferences.asScala.exists(_.getConclusion.axiom == added),
+      "the added axiom should be proved")
     val minimal = assertCorrectProof(o, goal)
-    assertTrue(minimal.toString, hasStep(minimal, sub(c("CurrentPatient"), c("PulsePressureLargerThan50mmHG")),
-      "Introduce >", sub(c("CurrentPatient"), c("A-pp"))))
-    assertFalse("the added axiom should not occur", minimal.getInferences.asScala.exists(_.getConclusion.axiom == added))
+    assertTrue(hasStep(minimal, sub(c("CurrentPatient"), c("PulsePressureLargerThan50mmHG")),
+      "Introduce >", sub(c("CurrentPatient"), c("A-pp"))), minimal.toString)
+    assertFalse(minimal.getInferences.asScala.exists(_.getConclusion.axiom == added),
+      "the added axiom should not occur")
   }
 
   /**
@@ -112,24 +115,24 @@ class ELKCDProofGeneratorTest {
     val o = ontology("QDiff",
       Seq("C0" -> ":x = 0", "C1" -> ":x + 1 = :y", "C2" -> ":y = 1"), "SubClassOf(:A ObjectIntersectionOf(:C0 :C1))")
     val all = proof(o, subClassOf("A", "C2"))
-    assertTrue(all.toString, hasStep(all, subClassOf("A", "C0"), "Class Hierarchy",
-      sub(cls("A"), and("C0", "C1")), sub(and("C0", "C1"), cls("C0"))))
-    assertTrue(all.toString, hasStep(all, subClassOf("A", "C2"), "Propagate =",
-      subClassOf("A", "C0"), subClassOf("A", "C1")))
+    assertTrue(hasStep(all, subClassOf("A", "C0"), "Class Hierarchy",
+      sub(cls("A"), and("C0", "C1")), sub(and("C0", "C1"), cls("C0"))), all.toString)
+    assertTrue(hasStep(all, subClassOf("A", "C2"), "Propagate =",
+      subClassOf("A", "C0"), subClassOf("A", "C1")), all.toString)
     val minimal = assertCorrectProof(o, subClassOf("A", "C2"))
-    assertTrue(minimal.toString, hasStep(minimal, sub(and("C0", "C1"), cls("C0")), "Intersection Decomposition"))
-    assertTrue(minimal.toString, hasStep(minimal, sub(and("C0", "C1"), cls("C2")), "Propagate =",
-      sub(and("C0", "C1"), cls("C0")), sub(and("C0", "C1"), cls("C1"))))
-    assertTrue(minimal.toString, hasStep(minimal, subClassOf("A", "C2"), "Class Hierarchy",
-      sub(cls("A"), and("C0", "C1")), sub(and("C0", "C1"), cls("C2"))))
+    assertTrue(hasStep(minimal, sub(and("C0", "C1"), cls("C0")), "Intersection Decomposition"), minimal.toString)
+    assertTrue(hasStep(minimal, sub(and("C0", "C1"), cls("C2")), "Propagate =",
+      sub(and("C0", "C1"), cls("C0")), sub(and("C0", "C1"), cls("C1"))), minimal.toString)
+    assertTrue(hasStep(minimal, subClassOf("A", "C2"), "Class Hierarchy",
+      sub(cls("A"), and("C0", "C1")), sub(and("C0", "C1"), cls("C2"))), minimal.toString)
   }
 
   /** the goal is an added axiom, proved in the context of its left-hand side, a single class */
   @Test def contextOfASingleClass(): Unit = {
     val minimal = assertCorrectProof(ontology("QMult", Seq("C0" -> ":x = 5", "C1" -> ":x < 6")), subClassOf("C0", "C1"))
-    assertTrue(minimal.toString, hasStep(minimal, subClassOf("C0", "C0"), "Class Inclusion Tautology"))
-    assertTrue(minimal.toString, minimal.getInferences.asScala.exists(i => i.getConclusion.axiom == subClassOf("C0", "C1") &&
-      i.getPremises.asScala.map(_.axiom) == Seq(subClassOf("C0", "C0"))))
+    assertTrue(hasStep(minimal, subClassOf("C0", "C0"), "Class Inclusion Tautology"), minimal.toString)
+    assertTrue(minimal.getInferences.asScala.exists(i => i.getConclusion.axiom == subClassOf("C0", "C1") &&
+      i.getPremises.asScala.map(_.axiom) == Seq(subClassOf("C0", "C0"))), minimal.toString)
   }
 
   /** the added axiom C0 ⊓ C1 ⊑ ⊥ is used inside an existential restriction, so it is proved in its own context */
@@ -137,9 +140,9 @@ class ELKCDProofGeneratorTest {
     val minimal = assertCorrectProof(ontology("QDiff", Seq("C0" -> ":x = 0", "C1" -> ":x > 1"),
       "SubClassOf(:E ObjectSomeValuesFrom(:r ObjectIntersectionOf(:C0 :C1)))"), sub(cls("E"), factory.getOWLNothing))
     for (name <- Seq("C0", "C1"))
-      assertTrue(minimal.toString, hasStep(minimal, sub(and("C0", "C1"), cls(name)), "Intersection Decomposition"))
-    assertTrue(minimal.toString, hasStep(minimal, sub(and("C0", "C1"), factory.getOWLNothing), "Constant too small",
-      sub(and("C0", "C1"), cls("C0")), sub(and("C0", "C1"), cls("C1"))))
+      assertTrue(hasStep(minimal, sub(and("C0", "C1"), cls(name)), "Intersection Decomposition"), minimal.toString)
+    assertTrue(hasStep(minimal, sub(and("C0", "C1"), factory.getOWLNothing), "Constant too small",
+      sub(and("C0", "C1"), cls("C0")), sub(and("C0", "C1"), cls("C1"))), minimal.toString)
   }
 
   /** an intermediate constraint, e.g. maxHR = 178 or age + hr = 215, has no class in the ontology */
@@ -148,24 +151,25 @@ class ELKCDProofGeneratorTest {
     val minimal = assertCorrectProof(o, factory.getOWLSubClassOfAxiom(owlClass(o, "CurrentPatient"), owlClass(o, "NeedAttention")))
     val auxiliary = minimal.getInferences.asScala.flatMap(_.getConclusion.map)
       .filter(_._1.getIRI.toString.startsWith(CDAnnotationNames.NAMESPACE + "Aux"))
-    assertEquals(minimal.toString, 1, auxiliary.map(_._1).toSet.size)
-    assertTrue(minimal.toString, minimal.getInferences.asScala.forall(i =>
-      !i.getRuleName.startsWith("[") && (i.getRuleName.contains(" ") || !i.getRuleName.matches(".*[0-9].*"))))
-    assertTrue(minimal.toString, minimal.getInferences.asScala.exists(_.getRuleName.startsWith("Linear combination [")))
+    assertEquals(1, auxiliary.map(_._1).toSet.size, minimal.toString)
+    assertTrue(minimal.getInferences.asScala.forall(i =>
+      !i.getRuleName.startsWith("[") && (i.getRuleName.contains(" ") || !i.getRuleName.matches(".*[0-9].*"))),
+      minimal.toString)
+    assertTrue(minimal.getInferences.asScala.exists(_.getRuleName.startsWith("Linear combination [")), minimal.toString)
   }
 
   /** C1 has the same constraint as C0 */
   @Test def sameConstraint(): Unit = {
     val minimal = assertCorrectProof(ontology("QDiff", Seq("C0" -> ":x > 1", "C1" -> ":x > 1"), "SubClassOf(:A :C0)"),
       subClassOf("A", "C1"))
-    assertTrue(minimal.toString, hasStep(minimal, subClassOf("A", "C1"), "Same Constraint", subClassOf("A", "C0")))
+    assertTrue(hasStep(minimal, subClassOf("A", "C1"), "Same Constraint", subClassOf("A", "C0")), minimal.toString)
   }
 
   /** P has a value for hr because of hr = 83 */
   @Test def defined(): Unit = {
     val minimal = assertCorrectProof(ontology("QDiff", Seq("HasValue" -> "def(:hr)", "Hr83" -> ":hr = 83"),
       "SubClassOf(:P :Hr83)"), subClassOf("P", "HasValue"))
-    assertTrue(minimal.toString, hasStep(minimal, subClassOf("P", "HasValue"), "Defined", subClassOf("P", "Hr83")))
+    assertTrue(hasStep(minimal, subClassOf("P", "HasValue"), "Defined", subClassOf("P", "Hr83")), minimal.toString)
   }
 
   @Test def mult(): Unit = assertCorrectProof(ontology("QMult",
@@ -177,7 +181,7 @@ class ELKCDProofGeneratorTest {
     val o = ontology("QMult", Seq("C0" -> "2 * :x = :y", "C1" -> "3 * :x = :y", "C2" -> "5 * :x = :y"),
       "SubClassOf(:A ObjectIntersectionOf(:C0 :C1))")
     val reasoner = new OWLCDReasonerFactory().createReasoner(o)
-    try assertTrue("A should be satisfiable", reasoner.isSatisfiable(cls("A")))
+    try assertTrue(reasoner.isSatisfiable(cls("A")), "A should be satisfiable")
     finally reasoner.dispose()
     assertCorrectProof(o, subClassOf("A", "C2"))
   }
@@ -202,10 +206,10 @@ class ELKCDProofGeneratorTest {
       val generator = new ELKCDProofGenerator(reasoner)
       generator.setOntology(extended(o))
       generator.getProof(ExtendedAxiom[CDConstraint](subClassOf("A", "C1"), Map()))
-      assertTrue("the given reasoner should be used", reasoner.concreteDomainAxioms.contains(subClassOf("C0", "C1")))
+      assertTrue(reasoner.concreteDomainAxioms.contains(subClassOf("C0", "C1")), "the given reasoner should be used")
       generator.setOntology(extended(ontology("QDiff", Seq("C0" -> ":x = 5"))))
       generator.dispose()
-      assertTrue("the given reasoner should not be disposed", reasoner.isEntailed(subClassOf("A", "C1")))
+      assertTrue(reasoner.isEntailed(subClassOf("A", "C1")), "the given reasoner should not be disposed")
     } finally reasoner.dispose()
   }
 
@@ -218,12 +222,12 @@ class ELKCDProofGeneratorTest {
       generator.setReasoner(reasoner)
       generator.setOntology(extended(o))
       generator.getProof(ExtendedAxiom[CDConstraint](subClassOf("A", "C1"), Map()))
-      assertTrue("the reasoner should be used", reasoner.concreteDomainAxioms.contains(subClassOf("C0", "C1")))
+      assertTrue(reasoner.concreteDomainAxioms.contains(subClassOf("C0", "C1")), "the reasoner should be used")
       generator.setReasoner(null)
       generator.setOntology(extended(o))
       generator.getProof(ExtendedAxiom[CDConstraint](subClassOf("A", "C1"), Map()))
       generator.dispose()
-      assertTrue("the reasoner should not be disposed", reasoner.isEntailed(subClassOf("A", "C1")))
+      assertTrue(reasoner.isEntailed(subClassOf("A", "C1")), "the reasoner should not be disposed")
     } finally reasoner.dispose()
   }
 

@@ -4,9 +4,9 @@ import de.tu_dresden.inf.lat.counterExample.data.Tracker;
 import de.tu_dresden.inf.lat.model.data.Element;
 import de.tu_dresden.inf.lat.model.data.Relation;
 import de.tu_dresden.inf.lat.model.data.RelationDirection;
-import org.junit.Assert;
-import org.junit.BeforeClass;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
 import org.semanticweb.owlapi.apibinding.OWLManager;
 import org.semanticweb.owlapi.model.*;
 
@@ -19,7 +19,7 @@ public class TrackerTest {
 
     private static OWLClass owlClass(String name) { return factory.getOWLClass(IRI.create(name));    }
     private static OWLObjectProperty owlProperty(String name) { return factory.getOWLObjectProperty(IRI.create(name)); }
-    @BeforeClass
+    @BeforeAll
     public static void init() throws OWLOntologyCreationException {
         manager = OWLManager.createOWLOntologyManager();
         factory = manager.getOWLDataFactory();
@@ -52,8 +52,8 @@ public class TrackerTest {
         t.addToRelationExists(rf1, true);
         t.addToRelationExists(rf2, true);
 
-        Assert.assertTrue(t.checkRelationJustified(rf1));
-        Assert.assertEquals(t.checkRelationJustified(rf1), t.checkRelationJustified(rf2));
+        Assertions.assertTrue(t.checkRelationJustified(rf1));
+        Assertions.assertEquals(t.checkRelationJustified(rf1), t.checkRelationJustified(rf2));
 
         t.addToTypesNeededCollector(e1, e2);
         t.addToTypesNeededCollector(e1, e3);
@@ -62,12 +62,12 @@ public class TrackerTest {
         types.addAll(e2.getTypes());
         types.addAll(e3.getTypes());
 
-        Assert.assertEquals(t.getTypesToKeep(e1), types);
+        Assertions.assertEquals(t.getTypesToKeep(e1), types);
 
         t.addToTypesImplied(e1, false);
         t.addToTypesImplied(e1,true);
         System.out.println(t.getTypesImplied().get(e1));
 
-        Assert.assertTrue(t.checkTypesImplied(e1));
+        Assertions.assertTrue(t.checkTypesImplied(e1));
     }
 }

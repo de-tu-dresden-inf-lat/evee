@@ -1,9 +1,10 @@
 package de.tu_dresden.inf.lat.evee.nemo;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assume.assumeTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 import java.io.File;
 import java.util.ArrayList;
@@ -13,8 +14,8 @@ import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.semanticweb.owlapi.apibinding.OWLManager;
 import org.semanticweb.owlapi.model.IRI;
 import org.semanticweb.owlapi.model.OWLAxiom;
@@ -58,9 +59,9 @@ public class DerivationStructureTest {
             "task_disjoint.json", "task_EL.json", "task_EL_simple.json", "task_roleInc.json", "task00001.json",
             "task00003.json", "task00024.json", "task00200.json");
 
-    @Before
+    @BeforeEach
     public void requireNemo() {
-        assumeTrue("set -Dnemo.path to the Nemo binary to run these tests", nemo != null);
+        assumeTrue(nemo != null, "set -Dnemo.path to the Nemo binary to run these tests");
     }
 
     @Test
@@ -99,8 +100,8 @@ public class DerivationStructureTest {
             Set<Set<OWLAxiom>> premiseSets = structure.getInferences().stream()
                     .filter(inference -> inference.getConclusion().equals(goal))
                     .map(inference -> withoutReflexive(inference.getPremises())).collect(Collectors.toSet());
-            assertTrue(calculus + ": " + premiseSets, premiseSets.contains(new HashSet<>(Arrays.asList(ab, bc))));
-            assertTrue(calculus + ": " + premiseSets, premiseSets.contains(new HashSet<>(Arrays.asList(ad, dc))));
+            assertTrue(premiseSets.contains(new HashSet<>(Arrays.asList(ab, bc))), calculus + ": " + premiseSets);
+            assertTrue(premiseSets.contains(new HashSet<>(Arrays.asList(ad, dc))), calculus + ": " + premiseSets);
         }
         assertEquals(before, ontology.getAxioms());
         assertEquals(1, ontology.getOWLOntologyManager().getOntologies().size());
@@ -120,7 +121,7 @@ public class DerivationStructureTest {
                     traceGenerator.getProof(ab)))
                 for (IInference<OWLAxiom> inference : proof.getInferences())
                     if (ProofTools.ASSERTED_1.equals(inference.getRuleName()))
-                        assertEquals(calculus + ": " + inference, ab, inference.getConclusion());
+                        assertEquals(ab, inference.getConclusion(), calculus + ": " + inference);
         }
     }
 
@@ -145,16 +146,18 @@ public class DerivationStructureTest {
                 IProof<OWLAxiom> minimal = new MinimalProofExtractor<>(measure)
                         .extract(generator(ontology, calculus).getProof(goal));
                 for (IProof<OWLAxiom> proof : Arrays.asList(minimal, traceGenerator.getProof(goal)))
-                    assertEquals(calculus + ": " + proof, new HashSet<>(premises), proof.getInferences().stream()
-                            .filter(ProofTools::isAsserted).map(IInference::getConclusion).collect(Collectors.toSet()));
+                    assertEquals(new HashSet<>(premises), proof.getInferences().stream()
+                            .filter(ProofTools::isAsserted).map(IInference::getConclusion).collect(Collectors.toSet()),
+                            calculus + ": " + proof);
             }
         }
     }
 
-    @Test(expected = ProofNotSupportedException.class)
+    @Test
     public void notEntailed() throws Exception {
-        OWLAxiom ab = factory.getOWLSubClassOfAxiom(cls("A"), cls("B"));
-        generator(ontology(ab), ECalculus.ELK).getProof(factory.getOWLSubClassOfAxiom(cls("B"), cls("A")));
+        OWLOntology ontology = ontology(factory.getOWLSubClassOfAxiom(cls("A"), cls("B")));
+        assertThrows(ProofNotSupportedException.class, () -> generator(ontology, ECalculus.ELK)
+                .getProof(factory.getOWLSubClassOfAxiom(cls("B"), cls("A"))));
     }
 
     private static Set<OWLAxiom> withoutReflexive(List<? extends OWLAxiom> premises) {
@@ -196,7 +199,7 @@ public class DerivationStructureTest {
             System.out.println(calculus + " " + taskFile + ": " + structure.getInferences().size()
                     + " inferences, minimal proof of size " + minimalSize + ", traced " + tracedSize);
         }
-        assertTrue(calculus + ":\n" + String.join("\n", problems), problems.isEmpty());
+        assertTrue(problems.isEmpty(), calculus + ":\n" + String.join("\n", problems));
     }
 
     // an inference without premises is compared without its rule name: Nemo's trace gives it none

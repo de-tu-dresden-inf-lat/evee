@@ -6,7 +6,7 @@ import de.tu_dresden.inf.lat.evee.general.tools.BasicProgressBar
 import de.tu_dresden.inf.lat.evee.proofs.data.AbstractSimpleOWLProofGenerator
 import de.tu_dresden.inf.lat.evee.proofs.interfaces.{IInference, ISimpleProofGenerator}
 import de.tu_dresden.inf.lat.evee.proofs.json.JsonProofParser
-import org.junit.Test
+import org.junit.jupiter.api.Test
 import org.semanticweb.owlapi.apibinding.OWLManager
 import org.semanticweb.owlapi.model.{OWLAxiom, OWLClass, OWLEntity, OWLEquivalentClassesAxiom, OWLOntology, OWLSubClassOfAxiom}
 import uk.ac.man.cs.lethe.internal.tools.formatting.SimpleOWLFormatter

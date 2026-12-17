@@ -1,7 +1,7 @@
 package de.tu_dresden.inf.lat.model_datastructures;
 
-import org.junit.Assert;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
 import org.semanticweb.owlapi.apibinding.OWLManager;
 import org.semanticweb.owlapi.model.*;
 
@@ -29,6 +29,6 @@ public class OWLToolsTest {
             System.out.println(oWLTools.getAsSubClassOf(axiom));
             System.out.println(axiom.asOWLSubClassOfAxiom());
 
-           // Assert.assertEquals(oWLTools.getAsSubClassOf(axiom), axiom.asOWLSubClassOfAxioms());
+           // Assertions.assertEquals(oWLTools.getAsSubClassOf(axiom), axiom.asOWLSubClassOfAxioms());
         }
 }

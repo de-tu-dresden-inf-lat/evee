@@ -1,6 +1,6 @@
 //import de.tu_dresden.inf.lat.evee.protege.nonEntailment.core.AbstractAbductionSolver;
-//import org.junit.Assert;
-//import org.junit.Test;
+//import org.junit.jupiter.api.Assertions;
+//import org.junit.jupiter.api.Test;
 //import org.semanticweb.owlapi.apibinding.OWLManager;
 //import org.semanticweb.owlapi.model.*;
 //import org.slf4j.Logger;
@@ -11,7 +11,7 @@
 //import java.util.Set;
 //import java.util.stream.Stream;
 //
-//import static org.junit.Assert.assertEquals;
+//import static org.junit.jupiter.api.Assertions.assertEquals;
 //
 //public class LetheAbductionSolverTests {
 //
@@ -77,7 +77,7 @@
 //                }
 //            });
 //            System.out.println("Asserting that 10 results were generated.");
-//            Assert.assertEquals(10, results.size());
+//            Assertions.assertEquals(10, results.size());
 //        } catch (OWLOntologyCreationException e) {
 //            e.printStackTrace();
 //        }

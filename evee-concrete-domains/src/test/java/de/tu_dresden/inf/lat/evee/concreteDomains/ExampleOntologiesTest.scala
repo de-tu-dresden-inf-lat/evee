@@ -2,7 +2,7 @@ package de.tu_dresden.inf.lat.evee.concreteDomains
 
 import de.tu_dresden.inf.lat.evee.concreteDomains.ReasonerTestSupport.assertEntailedOnlyWithConcreteDomain
 import de.tu_dresden.inf.lat.evee.concreteDomains.TestOntologies.load
-import org.junit.Test
+import org.junit.jupiter.api.Test
 
 /**
  * Subsumptions from the test suite of the original prototype. Each of them depends on concrete domain reasoning,

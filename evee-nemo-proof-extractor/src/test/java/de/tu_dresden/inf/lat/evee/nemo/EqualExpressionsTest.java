@@ -1,15 +1,15 @@
 package de.tu_dresden.inf.lat.evee.nemo;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assume.assumeTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.Set;
 
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.semanticweb.owlapi.apibinding.OWLManager;
 import org.semanticweb.owlapi.model.IRI;
 import org.semanticweb.owlapi.model.OWLAxiom;
@@ -40,10 +40,10 @@ public class EqualExpressionsTest {
     private OWLOntology ontology;
     private String nemo;
 
-    @Before
+    @BeforeEach
     public void setUp() throws Exception {
         nemo = System.getProperty("nemo.path");
-        assumeTrue("set -Dnemo.path to the Nemo binary to run this test", nemo != null);
+        assumeTrue(nemo != null, "set -Dnemo.path to the Nemo binary to run this test");
         OWLOntologyManager manager = OWLManager.createOWLOntologyManager();
         ontology = manager.createOntology(IRI.create("http://ex.org/o"));
         manager.addAxiom(ontology, factory.getOWLSubClassOfAxiom(a, rBD));
@@ -67,15 +67,15 @@ public class EqualExpressionsTest {
                     if (value.startsWith("_:"))
                         nulls.add(value);
                 }
-            assertEquals(calculus + ": " + nulls, 2, nulls.size());
+            assertEquals(2, nulls.size(), calculus + ": " + nulls);
 
             PlaceholderParser parser = new PlaceholderParser();
             parser.initParsingBase(export.getFacts());
             Set<OWLClassExpression> expressions = new HashSet<>();
             for (String n : nulls)
                 expressions.add(parser.getConceptFromPlaceholder(n));
-            assertEquals(calculus.toString(), new HashSet<>(Arrays.asList(
-                    factory.getOWLObjectIntersectionOf(b, d), rBD)), expressions);
+            assertEquals(new HashSet<>(Arrays.asList(
+                    factory.getOWLObjectIntersectionOf(b, d), rBD)), expressions, calculus.toString());
         }
     }
 
@@ -89,14 +89,14 @@ public class EqualExpressionsTest {
                 NemoProofGenerator traced = new NemoProofGenerator(ontology);
                 traced.setCalculus(calculus);
                 traced.setNemoExecPath(nemo);
-                assertEquals(calculus + ": " + goal, goal, traced.getProof(goal).getFinalConclusion());
+                assertEquals(goal, traced.getProof(goal).getFinalConclusion(), calculus + ": " + goal);
 
                 NemoDerivationStructureGenerator structure = new NemoDerivationStructureGenerator(ontology);
                 structure.setCalculus(calculus);
                 structure.setNemoExecPath(nemo);
                 IProof<OWLAxiom> proof = structure.getProof(goal);
-                assertTrue(calculus + ": " + goal,
-                        proof.getInferences().stream().anyMatch(inference -> inference.getConclusion().equals(goal)));
+                assertTrue(proof.getInferences().stream().anyMatch(inference -> inference.getConclusion().equals(goal)),
+                        calculus + ": " + goal);
             }
     }
 

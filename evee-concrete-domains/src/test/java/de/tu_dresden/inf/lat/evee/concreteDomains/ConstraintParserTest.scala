@@ -10,8 +10,8 @@ import de.tu_dresden.inf.lat.evee.concreteDomains.linearDomain.parser.LinearCons
 import de.tu_dresden.inf.lat.evee.concreteDomains.multDomain._
 import de.tu_dresden.inf.lat.evee.concreteDomains.multDomain.parser.MultConstraintParser
 import org.apache.commons.math3.fraction.BigFraction
-import org.junit.Assert.{assertEquals, assertTrue, fail}
-import org.junit.Test
+import org.junit.jupiter.api.Assertions.{assertEquals, assertTrue, fail}
+import org.junit.jupiter.api.Test
 import org.semanticweb.owlapi.apibinding.OWLManager
 import org.semanticweb.owlapi.formats.KRSS2DocumentFormat
 import org.semanticweb.owlapi.model.{IRI, OWLDataProperty}
@@ -102,7 +102,7 @@ class ConstraintParserTest {
       parser.toConstraint(constraint)
       fail(s"$constraint should not be readable")
     } catch {
-      case e: ParsingException => assertTrue(e.getMessage, e.getMessage.contains(expected))
+      case e: ParsingException => assertTrue(e.getMessage.contains(expected), e.getMessage)
     }
 
   @Test def errors(): Unit = {
@@ -134,7 +134,7 @@ class ConstraintParserTest {
       ExtendedOntologyParser.toExtendedOntology(wrong)
       fail("a constraint that is not a string should be rejected")
     } catch {
-      case e: ParsingException => assertTrue(e.getMessage, e.getMessage.contains("C0 has to be a string"))
+      case e: ParsingException => assertTrue(e.getMessage.contains("C0 has to be a string"), e.getMessage)
     }
   }
 
@@ -145,7 +145,7 @@ class ConstraintParserTest {
       ExtendedOntologyParser.toExtendedOntology(wrong)
       fail("two constraints on the same class should be rejected")
     } catch {
-      case e: ParsingException => assertTrue(e.getMessage, e.getMessage.contains("C0 has the constraints"))
+      case e: ParsingException => assertTrue(e.getMessage.contains("C0 has the constraints"), e.getMessage)
     }
   }
 
@@ -156,9 +156,9 @@ class ConstraintParserTest {
       fail("the constraint should not be readable")
     } catch {
       case e: ParsingException =>
-        assertTrue(e.getMessage, e.getMessage.contains("\":x = five\" of http://ex.org/o#C0 in QDiff"))
+        assertTrue(e.getMessage.contains("\":x = five\" of http://ex.org/o#C0 in QDiff"), e.getMessage)
         // a hint for constraints written for another concrete domain
-        assertTrue(e.getMessage, e.getMessage.contains("annotation cd:concreteDomain"))
+        assertTrue(e.getMessage.contains("annotation cd:concreteDomain"), e.getMessage)
     }
   }
 }

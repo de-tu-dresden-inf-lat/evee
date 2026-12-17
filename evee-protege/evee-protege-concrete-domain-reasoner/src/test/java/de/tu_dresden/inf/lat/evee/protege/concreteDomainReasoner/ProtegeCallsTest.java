@@ -11,7 +11,7 @@ import de.tu_dresden.inf.lat.evee.concreteDomains.owlApi.OWLCDProofGenerator;
 import de.tu_dresden.inf.lat.evee.proofs.interfaces.IInference;
 import de.tu_dresden.inf.lat.evee.proofs.interfaces.IProof;
 import de.tu_dresden.inf.lat.evee.proofs.proofGenerators.MinimalTreeProofGenerator;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 import org.semanticweb.owlapi.apibinding.OWLManager;
 import org.semanticweb.owlapi.formats.PrefixDocumentFormat;
 import org.semanticweb.owlapi.io.StringDocumentSource;
@@ -23,7 +23,7 @@ import org.semanticweb.owlapi.util.VersionInfo;
 
 import java.util.*;
 
-import static org.junit.Assert.*;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Replays the calls that Protégé makes to PACER and its proof services, on OWL API 4.5 as in Protégé (the library's
@@ -77,7 +77,8 @@ public class ProtegeCallsTest {
 
     @Test
     public void runsOnOWLAPI4() {
-        assertTrue(VersionInfo.getVersionInfo().getVersion(), VersionInfo.getVersionInfo().getVersion().startsWith("4.5"));
+        assertTrue(VersionInfo.getVersionInfo().getVersion().startsWith("4.5"),
+                VersionInfo.getVersionInfo().getVersion());
     }
 
     /** Protégé classifies with precomputeInferences and then asks for the class hierarchy */
@@ -108,7 +109,7 @@ public class ProtegeCallsTest {
             OWLReasoner reasoner = reasoner(o);
             try {
                 reasoner.precomputeInferences(InferenceType.CLASS_HIERARCHY);
-                assertTrue(c[0][0], reasoner.isEntailed(subClassOf("A", "C2")));
+                assertTrue(reasoner.isEntailed(subClassOf("A", "C2")), c[0][0]);
             } finally {
                 reasoner.dispose();
             }
@@ -124,10 +125,10 @@ public class ProtegeCallsTest {
             reasoner.precomputeInferences(InferenceType.CLASS_HIERARCHY);
             assertFalse(reasoner.isEntailed(subClassOf("A", "C2")));
             o.getOWLOntologyManager().addAxiom(o, subClassOf("A", "C1"));
-            assertFalse("the change should not be visible before flush", reasoner.isEntailed(subClassOf("A", "C2")));
+            assertFalse(reasoner.isEntailed(subClassOf("A", "C2")), "the change should not be visible before flush");
             reasoner.flush();
             reasoner.precomputeInferences(InferenceType.CLASS_HIERARCHY);
-            assertTrue("the change should be visible after flush", reasoner.isEntailed(subClassOf("A", "C2")));
+            assertTrue(reasoner.isEntailed(subClassOf("A", "C2")), "the change should be visible after flush");
         } finally {
             reasoner.dispose();
         }
@@ -185,7 +186,7 @@ public class ProtegeCallsTest {
                 for (OWLClass c : inference.getConclusion().getClassesInSignature())
                     if (c.getIRI().toString().startsWith(OWLCDProofGenerator.CONSTRAINT_CLASS_NAMESPACE()))
                         shown.add(c.getIRI().toString().substring(OWLCDProofGenerator.CONSTRAINT_CLASS_NAMESPACE().length()));
-            assertTrue(shown.toString(), shown.contains(":y = 6"));
+            assertTrue(shown.contains(":y = 6"), shown.toString());
         } finally {
             reasoner.dispose();
         }
@@ -261,7 +262,7 @@ public class ProtegeCallsTest {
             reasoner(o).dispose();
             fail("the reasoner should not be created");
         } catch (ParsingException e) {
-            assertTrue(e.getMessage(), e.getMessage().contains("in QMult"));
+            assertTrue(e.getMessage().contains("in QMult"), e.getMessage());
         }
     }
 }

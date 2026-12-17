@@ -1,8 +1,8 @@
 package de.tu_dresden.inf.lat.evee.nemo;
 
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assume.assumeTrue;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 import java.io.File;
 import java.nio.charset.StandardCharsets;
@@ -13,7 +13,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 import org.semanticweb.owlapi.apibinding.OWLManager;
 import org.semanticweb.owlapi.model.IRI;
 import org.semanticweb.owlapi.model.OWLAxiom;
@@ -28,7 +28,7 @@ public class CancelTest {
 
     @Test
     public void cancelStopsNemo() throws Exception {
-        assumeTrue("needs a POSIX shell", new File("/bin/sh").canExecute());
+        assumeTrue(new File("/bin/sh").canExecute(), "needs a POSIX shell");
         Path dir = Files.createTempDirectory("cancelTest");
         Path script = dir.resolve("nmo");
         Files.write(script, "#!/bin/sh\nexec sleep 60\n".getBytes(StandardCharsets.UTF_8));
@@ -49,13 +49,13 @@ public class CancelTest {
                 long start = System.nanoTime();
                 Future<?> proof = executor.submit(() -> generator.getProof(ab));
                 Thread.sleep(1000);
-                assertFalse(generator.getClass().getSimpleName() + " finished early", proof.isDone());
+                assertFalse(proof.isDone(), generator.getClass().getSimpleName() + " finished early");
                 generator.cancel();
                 try {
                     proof.get(10, TimeUnit.SECONDS);
-                    assertTrue("no exception after cancel()", false);
+                    assertTrue(false, "no exception after cancel()");
                 } catch (java.util.concurrent.ExecutionException e) {
-                    assertTrue(e.getCause().toString(), e.getCause() instanceof ProofGenerationException);
+                    assertTrue(e.getCause() instanceof ProofGenerationException, e.getCause().toString());
                 }
                 assertTrue(TimeUnit.NANOSECONDS.toSeconds(System.nanoTime() - start) < 20);
                 assertFalse(generator.successful());

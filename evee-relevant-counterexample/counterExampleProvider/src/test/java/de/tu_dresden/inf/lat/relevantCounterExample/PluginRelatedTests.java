@@ -10,8 +10,8 @@ import de.tu_dresden.inf.lat.counterExample.relevantExamplesGenerators.ELKReleva
 import de.tu_dresden.inf.lat.counterExample.relevantExamplesGenerators.RelevantCounterExampleGenerator;
 import de.tu_dresden.inf.lat.evee.general.data.exceptions.ModelGenerationException;
 import de.tu_dresden.inf.lat.model.data.Element;
-import org.junit.BeforeClass;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
 import org.semanticweb.elk.owlapi.ElkReasoner;
 import org.semanticweb.elk.owlapi.ElkReasonerFactory;
 import org.semanticweb.owlapi.apibinding.OWLManager;
@@ -21,14 +21,14 @@ import java.util.Collections;
 import java.util.Objects;
 import java.util.Set;
 
-import static org.junit.Assert.*;
+import static org.junit.jupiter.api.Assertions.*;
 
 public class PluginRelatedTests {
     private static OWLOntologyManager manager;
     private static OWLDataFactory factory;
     private static OWLOntology sushiOnt, pizzaOnt, lecturesOnt;
 
-    @BeforeClass
+    @BeforeAll
     public static void init() throws OWLOntologyCreationException {
         manager = OWLManager.createOWLOntologyManager();
         factory = manager.getOWLDataFactory();

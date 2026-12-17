@@ -1,16 +1,16 @@
 package de.tu_dresden.inf.lat.relevantCounterExample;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 
 import java.util.Objects;
 import java.util.Set;
 
 import de.tu_dresden.inf.lat.counterExample.RedundancyRefiner;
 import de.tu_dresden.inf.lat.evee.general.data.exceptions.ModelGenerationException;
-import org.junit.BeforeClass;
-import org.junit.Ignore;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Disabled;
+import org.junit.jupiter.api.Test;
 import org.semanticweb.elk.owlapi.ElkReasoner;
 import org.semanticweb.elk.owlapi.ElkReasonerFactory;
 import org.semanticweb.owlapi.apibinding.OWLManager;
@@ -37,7 +37,7 @@ public class ExpensiveTests {
 		return factory.getOWLObjectProperty(IRI.create(name));
 	}
 
-	@BeforeClass
+	@BeforeAll
 	public static void init() throws OWLOntologyCreationException {
 		OWLOntologyManager manager = OWLManager.createOWLOntologyManager();
 		factory = manager.getOWLDataFactory();
@@ -49,7 +49,7 @@ public class ExpensiveTests {
 				Objects.requireNonNull(RelevantCounterExampleGeneratorTest.class.getClassLoader().getResourceAsStream("ontologies/ore_ont_8974.owl")));
 	}
 
-	@Ignore("It works now")
+	@Disabled("It works now")
 	// Physical_properties ⊑ ∃related.Pipes
 	// http://www.ontologydesignpatterns.org/ont/fao/asfa/asfanttbox.owl#Physical_properties
 	@Test
@@ -82,7 +82,7 @@ public class ExpensiveTests {
 		System.out.println("_-_-_-_-_-_-_-_-_-_");
 	}
 
-	@Ignore("It works and it is fast")
+	@Disabled("It works and it is fast")
 	// http://purl.obolibrary.org/obo/XAO_0000032
 	@Test
 	public void testFilteringEdges() throws OWLOntologyCreationException, ModelGenerationException {
@@ -110,7 +110,7 @@ public class ExpensiveTests {
 		System.out.println("_-_-_-_-_-_-_-_-_-_");
 	}
 
-	@Ignore("it works now")
+	@Disabled("it works now")
 	// Soil_erosion ⊑ Bottom_erosion
 	@Test
 	public void testTrackCommonFlat() throws OWLOntologyCreationException, ModelGenerationException {
@@ -139,7 +139,7 @@ public class ExpensiveTests {
 		System.out.println("_-_-_-_-_-_-_-_-_-_");
 	}
 
-	@Ignore("It works")
+	@Disabled("It works")
 	@Test
 	public void testTrackCommon2() throws OWLOntologyCreationException, ModelGenerationException {
 
@@ -167,7 +167,7 @@ public class ExpensiveTests {
 		System.out.println("_-_-_-_-_-_-_-_-_-_");
 	}
 
-	@Ignore("bottom should be handled")
+	@Disabled("bottom should be handled")
 	// Helicopters ⊑ Aerial_photography
 	// ore_ont_13752.owl
 
@@ -228,7 +228,7 @@ public class ExpensiveTests {
 		System.out.println("_-_-_-_-_-_-_-_-_-_");
 	}
 
-	@Ignore("bottom should be handled")
+	@Disabled("bottom should be handled")
 	// TODO some of the concepts are unsatisfiable, this should be checked
 	// RELAPPROXC26 ⊑ ∃pointRadiusSpatialFit.RELAPPROXC17
 	@Test

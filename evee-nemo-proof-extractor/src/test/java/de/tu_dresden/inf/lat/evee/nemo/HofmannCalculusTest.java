@@ -1,16 +1,16 @@
 package de.tu_dresden.inf.lat.evee.nemo;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assume.assumeTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.semanticweb.owlapi.apibinding.OWLManager;
 import org.semanticweb.owlapi.model.IRI;
 import org.semanticweb.owlapi.model.OWLAxiom;
@@ -43,9 +43,9 @@ public class HofmannCalculusTest {
     private final OWLObjectProperty r = factory.getOWLObjectProperty(IRI.create("http://ex.org/r")),
             s = factory.getOWLObjectProperty(IRI.create("http://ex.org/s"));
 
-    @Before
+    @BeforeEach
     public void requireNemo() {
-        assumeTrue("set -Dnemo.path to the Nemo binary to run these tests", nemo != null);
+        assumeTrue(nemo != null, "set -Dnemo.path to the Nemo binary to run these tests");
     }
 
     /** Example 3.1, with equivalences instead of the definition */
@@ -55,7 +55,7 @@ public class HofmannCalculusTest {
                 factory.getOWLEquivalentClassesAxiom(x, and(p, some(r, x))),
                 factory.getOWLEquivalentClassesAxiom(y, and(some(r, p), p)));
         Set<String> rules = proof.getInferences().stream().map(IInference::getRuleName).collect(Collectors.toSet());
-        assertTrue(rules.toString(), rules.containsAll(Arrays.asList("AndL1", "AndL2", "AndR", "Ex", "Concept")));
+        assertTrue(rules.containsAll(Arrays.asList("AndL1", "AndL2", "AndR", "Ex", "Concept")), rules.toString());
     }
 
     /** ⊤ ⊑ A entails B ⊑ A */
@@ -109,7 +109,7 @@ public class HofmannCalculusTest {
                 factory.getOWLSubClassOfAxiom(c, a), factory.getOWLSubClassOfAxiom(and(c, a), b));
         for (OWLClass cls : new OWLClass[] { a, b, c })
             for (IInference<OWLAxiom> inference : structure.getInferences())
-                assertTrue(inference.toString(), !usesReflexiveGci(inference, cls));
+                assertTrue(!usesReflexiveGci(inference, cls), inference.toString());
     }
 
     // e.g. C ⊓ A ⊑ C, C ⊑ C, C ⊑ A ⊢ C ⊓ A ⊑ A: the premise X ⊑ X is the GCI, since X is not in the conclusion
@@ -154,9 +154,10 @@ public class HofmannCalculusTest {
         IProof<OWLAxiom> traced = traceGenerator.getProof(goal);
 
         for (IProof<OWLAxiom> proof : Arrays.asList(minimal, traced)) {
-            assertEquals(proof.toString(), 1d, evaluator.evaluate(proof), 0d);
+            assertEquals(1d, evaluator.evaluate(proof), 0d, proof.toString());
             for (IInference<OWLAxiom> inference : proof.getInferences())
-                assertTrue(inference.toString(), inference.getPremises().isEmpty() || RULES.contains(inference.getRuleName()));
+                assertTrue(inference.getPremises().isEmpty() || RULES.contains(inference.getRuleName()),
+                        inference.toString());
         }
         return minimal;
     }

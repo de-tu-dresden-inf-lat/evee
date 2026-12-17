@@ -2,7 +2,7 @@ package de.tu_dresden.inf.lat.evee.concreteDomains
 
 import de.tu_dresden.inf.lat.evee.concreteDomains.TestOntologies.{cls, owlClass}
 import de.tu_dresden.inf.lat.evee.concreteDomains.owlApi.OWLCDReasonerFactory
-import org.junit.Assert.{assertFalse, assertTrue}
+import org.junit.jupiter.api.Assertions.{assertFalse, assertTrue}
 import org.semanticweb.elk.owlapi.ElkReasonerFactory
 import org.semanticweb.owlapi.apibinding.OWLManager
 import org.semanticweb.owlapi.model.{OWLClassExpression, OWLOntology, OWLSubClassOfAxiom}
@@ -37,24 +37,24 @@ object ReasonerTestSupport {
     factory.getOWLSubClassOfAxiom(owlClass(ontology, sub), owlClass(ontology, sup))
 
   def assertEntailed(ontology: OWLOntology, sub: String, sup: String): Unit = withReasoner(ontology) { reasoner =>
-    assertTrue(s"$sub should be subsumed by $sup", reasoner.isEntailed(subClassOf(ontology, sub, sup)))
+    assertTrue(reasoner.isEntailed(subClassOf(ontology, sub, sup)), s"$sub should be subsumed by $sup")
   }
 
   /** the subsumption is entailed, but not without the concrete domain */
   def assertEntailedOnlyWithConcreteDomain(ontology: OWLOntology, sub: String, sup: String): Unit = {
     withElk(ontology) { elk =>
-      assertFalse(s"$sub should not be subsumed by $sup without the concrete domain",
-        elk.isEntailed(subClassOf(ontology, sub, sup)))
+      assertFalse(elk.isEntailed(subClassOf(ontology, sub, sup)),
+        s"$sub should not be subsumed by $sup without the concrete domain")
     }
     assertEntailed(ontology, sub, sup)
   }
 
   def assertSatisfiable(ontology: OWLOntology, name: String): Unit = withReasoner(ontology) { reasoner =>
-    assertTrue(s"$name should be satisfiable", reasoner.isSatisfiable(owlClass(ontology, name)))
+    assertTrue(reasoner.isSatisfiable(owlClass(ontology, name)), s"$name should be satisfiable")
   }
 
   def assertUnsatisfiable(ontology: OWLOntology, name: String): Unit = withReasoner(ontology) { reasoner =>
-    assertFalse(s"$name should be unsatisfiable", reasoner.isSatisfiable(owlClass(ontology, name)))
+    assertFalse(reasoner.isSatisfiable(owlClass(ontology, name)), s"$name should be unsatisfiable")
   }
 
   /** the messages of the exception and all its causes */

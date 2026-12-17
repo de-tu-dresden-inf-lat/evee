@@ -1,13 +1,14 @@
 package de.tu_dresden.inf.lat.evee.nemo;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assume.assumeTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 import java.io.File;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 import org.semanticweb.owlapi.apibinding.OWLManager;
 import org.semanticweb.owlapi.model.IRI;
 import org.semanticweb.owlapi.model.OWLAxiom;
@@ -36,16 +37,16 @@ public class NemoPathTest {
         assertEquals("nmo", reasoner.nemoCommand());
     }
 
-    @Test(expected = NemoExecException.class)
-    public void missingPath() throws Exception {
-        new NemoReasoner().nemoCommand();
+    @Test
+    public void missingPath() {
+        assertThrows(NemoExecException.class, () -> new NemoReasoner().nemoCommand());
     }
 
     /** with -Dnemo.path, Nemo also runs from a path relative to the working directory */
     @Test
     public void proofWithRelativePath() throws Exception {
         String nemo = System.getProperty("nemo.path");
-        assumeTrue("set -Dnemo.path to the Nemo binary to run this test", nemo != null);
+        assumeTrue(nemo != null, "set -Dnemo.path to the Nemo binary to run this test");
         Path relative = Paths.get("").toAbsolutePath().relativize(Paths.get(nemo).toAbsolutePath());
 
         OWLOntologyManager manager = OWLManager.createOWLOntologyManager();

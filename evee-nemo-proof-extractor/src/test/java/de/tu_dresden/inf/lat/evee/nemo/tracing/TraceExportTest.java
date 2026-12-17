@@ -7,8 +7,8 @@ import de.tu_dresden.inf.lat.evee.proofs.data.Inference;
 import de.tu_dresden.inf.lat.evee.proofs.data.exceptions.ProofNotSupportedException;
 import de.tu_dresden.inf.lat.evee.proofs.interfaces.IInference;
 import de.tu_dresden.inf.lat.evee.proofs.tools.ProofTools;
-import org.junit.Test;
-import org.junit.rules.TemporaryFolder;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 import org.semanticweb.owlapi.apibinding.OWLManager;
 import org.semanticweb.owlapi.model.*;
 
@@ -17,13 +17,13 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.*;
 
-import static org.junit.Assert.*;
+import static org.junit.jupiter.api.Assertions.*;
 
 /** Facts that Nemo exports for a traced program are read into inferences, which translate into OWL. */
 public class TraceExportTest {
 
-    @org.junit.Rule
-    public final TemporaryFolder folder = new TemporaryFolder();
+    @TempDir
+    Path folder;
 
     private static final String NF = "http://rulewerk.semantic-web.org/normalForm/";
     private static final String EX = "http://ex.org/";
@@ -84,7 +84,7 @@ public class TraceExportTest {
     @Test
     public void readAndTranslate() throws Exception {
         TracedProgram traced = tracedProgram();
-        Path dir = folder.newFolder().toPath();
+        Path dir = Files.createTempDirectory(folder, "test");
         Map<String, String> csv = new HashMap<>();
         csv.put("init", "http://ex.org/A\n");
         csv.put("C1", "http://ex.org/A,http://ex.org/A,http://ex.org/B\n"
@@ -100,7 +100,8 @@ public class TraceExportTest {
 
         TraceExport export = TraceExport.read(traced, dir);
         assertEquals(4, export.getFacts().size());
-        assertTrue(export.getFacts().toString(), export.getFacts().contains("TRIPLE(_:0, <" + OWL + "onProperty>, " + r + ")"));
+        assertTrue(export.getFacts().contains("TRIPLE(_:0, <" + OWL + "onProperty>, " + r + ")"),
+                export.getFacts().toString());
         String asserted = "TRIPLE(" + B + ", <" + RDFS + "subClassOf>, _:0)";
         assertTrue(export.getInferences().contains(new Inference<>(asserted, ProofTools.ASSERTED_1, Collections.emptyList())));
         assertTrue(export.getInferences().contains(new Inference<>("S(" + A + ", _:0)", "C1",
@@ -171,7 +172,7 @@ public class TraceExportTest {
     }
 
     private List<String> facts(TracedProgram traced, String filler) throws Exception {
-        Path dir = folder.newFolder().toPath();
+        Path dir = Files.createTempDirectory(folder, "test");
         for (String predicate : traced.getTracedRules().keySet())
             write(dir, predicate, "");
         write(dir, "TRIPLE", tripleCsv(filler));

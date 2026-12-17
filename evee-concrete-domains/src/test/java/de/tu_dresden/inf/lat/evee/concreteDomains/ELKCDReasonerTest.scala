@@ -4,8 +4,8 @@ import de.tu_dresden.inf.lat.evee.concreteDomains.ReasonerTestSupport._
 import de.tu_dresden.inf.lat.evee.concreteDomains.TestOntologies.{cls, ontology}
 import de.tu_dresden.inf.lat.evee.concreteDomains.elkCD.ELKCDReasoner
 import de.tu_dresden.inf.lat.evee.concreteDomains.owlApi.OWLCDReasonerFactory
-import org.junit.Assert.{assertEquals, assertFalse, assertNotEquals, assertThrows, assertTrue, fail}
-import org.junit.Test
+import org.junit.jupiter.api.Assertions.{assertEquals, assertFalse, assertNotEquals, assertThrows, assertTrue, fail}
+import org.junit.jupiter.api.Test
 import org.semanticweb.owlapi.apibinding.OWLManager
 import de.tu_dresden.inf.lat.evee.concreteDomains.data.exceptions.ParsingException
 import de.tu_dresden.inf.lat.evee.concreteDomains.data.extendedDataStructure.parser.ExtendedOntologyParser
@@ -26,7 +26,7 @@ class ELKCDReasonerTest {
 
   @Test def inconsistentOntology(): Unit = withReasoner(ontology("QDiff", contradicting,
     "ClassAssertion(:C0 :a)", "ClassAssertion(:C1 :a)")) { reasoner =>
-    assertFalse("the ontology should be inconsistent", reasoner.isConsistent)
+    assertFalse(reasoner.isConsistent, "the ontology should be inconsistent")
     assertThrows(classOf[InconsistentOntologyException], () => reasoner.getSuperClasses(cls("C0"), false))
     // Protégé classifies with precomputeInferences and reports an inconsistent ontology if it gets this exception
     assertThrows(classOf[InconsistentOntologyException], () => reasoner.precomputeInferences(InferenceType.CLASS_HIERARCHY))
@@ -36,11 +36,11 @@ class ELKCDReasonerTest {
     val o = ontology("QDiff", contradicting, "ClassAssertion(:C0 :a)", "ClassAssertion(:C1 :a)")
     val reasoner = new OWLCDReasonerFactory().createReasoner(o)
     try {
-      assertFalse("the ontology should be inconsistent", reasoner.isConsistent)
+      assertFalse(reasoner.isConsistent, "the ontology should be inconsistent")
       val a = factory.getOWLNamedIndividual(IRI.create(TestOntologies.NS + "a"))
       o.getOWLOntologyManager.removeAxiom(o, factory.getOWLClassAssertionAxiom(cls("C1"), a))
       reasoner.flush()
-      assertTrue("the ontology should be consistent again", reasoner.isConsistent)
+      assertTrue(reasoner.isConsistent, "the ontology should be consistent again")
       assertTrue(reasoner.getTypes(a, false).containsEntity(cls("C0")))
     } finally reasoner.dispose()
   }
@@ -49,10 +49,10 @@ class ELKCDReasonerTest {
   private def assertDefinedOnlyWithValue(domain: String): Unit = withReasoner(ontology(domain,
     Seq("HasValue" -> "def(:hr)", "Hr83" -> ":hr = 83"), "SubClassOf(:P :Hr83)", "Declaration(Class(:Q))")) {
     reasoner =>
-      assertTrue("P has a value for hr", reasoner.isEntailed(subClassOf("P", "HasValue")))
-      assertFalse("Q need not have a value for hr", reasoner.isEntailed(subClassOf("Q", "HasValue")))
-      assertFalse("not everything has a value for hr",
-        reasoner.isEntailed(factory.getOWLSubClassOfAxiom(factory.getOWLThing, cls("HasValue"))))
+      assertTrue(reasoner.isEntailed(subClassOf("P", "HasValue")), "P has a value for hr")
+      assertFalse(reasoner.isEntailed(subClassOf("Q", "HasValue")), "Q need not have a value for hr")
+      assertFalse(reasoner.isEntailed(factory.getOWLSubClassOfAxiom(factory.getOWLThing, cls("HasValue"))),
+        "not everything has a value for hr")
   }
 
   @Test def definedValueDiff(): Unit = assertDefinedOnlyWithValue("QDiff")
@@ -65,11 +65,11 @@ class ELKCDReasonerTest {
     try {
       assertTrue(reasoner.isSatisfiable(cls("A")))
       o.getOWLOntologyManager.addAxiom(o, subClassOf("A", "C1"))
-      assertFalse("the change should be pending", reasoner.getPendingChanges.isEmpty)
-      assertTrue("the change should not be visible before flush", reasoner.isSatisfiable(cls("A")))
+      assertFalse(reasoner.getPendingChanges.isEmpty, "the change should be pending")
+      assertTrue(reasoner.isSatisfiable(cls("A")), "the change should not be visible before flush")
       reasoner.flush()
-      assertTrue("no change should be pending after flush", reasoner.getPendingChanges.isEmpty)
-      assertFalse("the change should be visible after flush", reasoner.isSatisfiable(cls("A")))
+      assertTrue(reasoner.getPendingChanges.isEmpty, "no change should be pending after flush")
+      assertFalse(reasoner.isSatisfiable(cls("A")), "the change should be visible after flush")
     } finally reasoner.dispose()
   }
 
@@ -79,7 +79,7 @@ class ELKCDReasonerTest {
     try {
       assertTrue(reasoner.isSatisfiable(cls("A")))
       o.getOWLOntologyManager.addAxiom(o, subClassOf("A", "C1"))
-      assertFalse("the change should be visible immediately", reasoner.isSatisfiable(cls("A")))
+      assertFalse(reasoner.isSatisfiable(cls("A")), "the change should be visible immediately")
     } finally reasoner.dispose()
   }
 
@@ -88,7 +88,7 @@ class ELKCDReasonerTest {
     val reasoner = new OWLCDReasonerFactory().createReasoner(o)
     reasoner.dispose()
     o.getOWLOntologyManager.addAxiom(o, subClassOf("A", "C1"))
-    assertTrue("a disposed reasoner should not record changes", reasoner.getPendingChanges.isEmpty)
+    assertTrue(reasoner.getPendingChanges.isEmpty, "a disposed reasoner should not record changes")
   }
 
   @Test def importedAxiomsAreUsed(): Unit = {
@@ -105,16 +105,16 @@ class ELKCDReasonerTest {
    */
   @Test def multZeroValue(): Unit = withReasoner(ontology("QMult",
     Seq("C0" -> ":x = 2", "C1" -> ":y = 0", "C2" -> ":y < 1"), "SubClassOf(:A ObjectIntersectionOf(:C0 :C1))")) {
-    reasoner => assertTrue("A should be subsumed by C2", reasoner.isEntailed(subClassOf("A", "C2")))
+    reasoner => assertTrue(reasoner.isEntailed(subClassOf("A", "C2")), "A should be subsumed by C2")
   }
 
   /** QMult is over all rational numbers: 4 * x = x is satisfiable and gives x = 0, which contradicts x < 0 */
   @Test def multFactorForZero(): Unit = withReasoner(ontology("QMult",
     Seq("C0" -> "4 * :x = :x", "C1" -> ":x = 0", "C2" -> ":x < 0"),
     "SubClassOf(:A :C0)", "SubClassOf(:B ObjectIntersectionOf(:C0 :C2))")) { reasoner =>
-    assertTrue("C0 should be satisfiable", reasoner.isSatisfiable(cls("C0")))
-    assertTrue("A should be subsumed by C1", reasoner.isEntailed(subClassOf("A", "C1")))
-    assertFalse("B should be unsatisfiable", reasoner.isSatisfiable(cls("B")))
+    assertTrue(reasoner.isSatisfiable(cls("C0")), "C0 should be satisfiable")
+    assertTrue(reasoner.isEntailed(subClassOf("A", "C1")), "A should be subsumed by C1")
+    assertFalse(reasoner.isSatisfiable(cls("B")), "B should be unsatisfiable")
   }
 
   /** the version comes from reasoner.properties, which Maven fills in; 0.0.0.0 means it was not found or not filled in */
@@ -153,8 +153,8 @@ class ELKCDReasonerTest {
       withElk(o) { elk =>
         for ((name, call) <- calls)
           (Try(result(call(elk))), Try(result(call(pacer)))) match {
-            case (Success(expected), Success(actual)) => assertEquals(name, expected, actual)
-            case (Failure(expected), Failure(actual)) => assertEquals(name, expected.getClass, actual.getClass)
+            case (Success(expected), Success(actual)) => assertEquals(expected, actual, name)
+            case (Failure(expected), Failure(actual)) => assertEquals(expected.getClass, actual.getClass, name)
             case (expected, actual) => fail(s"$name: ELK gives $expected, PACER $actual")
           }
       }
@@ -178,21 +178,21 @@ class ELKCDReasonerTest {
   /** a wrong constraint is reported as it is, naming the constraint and its class */
   @Test def wrongConstraintAtCreation(): Unit = {
     val message = creationError(ontology("QDiff", Seq("C0" -> ":x = five")))
-    assertTrue(message, message.contains(":x = five") && message.contains("C0"))
+    assertTrue(message.contains(":x = five") && message.contains("C0"), message)
   }
 
   /** a wrong concrete domain is reported, instead of reasoning like ELK */
   @Test def wrongConcreteDomain(): Unit = {
     val unknown = creationError(ontology("QDif", Seq()))
-    assertTrue(unknown, unknown.contains("\"QDif\"") && unknown.contains(ConcreteDomainName.NAMES) &&
-      unknown.contains(ConcreteDomainName.IRIS))
+    assertTrue(unknown.contains("\"QDif\"") && unknown.contains(ConcreteDomainName.NAMES) &&
+      unknown.contains(ConcreteDomainName.IRIS), unknown)
     val notString = ontology(null, Seq())
     addConcreteDomain(notString, IRI.create(TestOntologies.NS + "QDiff"))
-    assertTrue(creationError(notString), creationError(notString).contains("has to be a string") &&
-      creationError(notString).contains(ConcreteDomainName.IRIS))
+    assertTrue(creationError(notString).contains("has to be a string") &&
+      creationError(notString).contains(ConcreteDomainName.IRIS), creationError(notString))
     val two = ontology("QDiff", Seq())
     addConcreteDomain(two, factory.getOWLLiteral("QMult"))
-    assertTrue(creationError(two), creationError(two).contains("only one concrete domain"))
+    assertTrue(creationError(two).contains("only one concrete domain"), creationError(two))
   }
 
   /** the IRI cd:QMult names the concrete domain like the string "QMult", also both together */
@@ -227,7 +227,7 @@ class ELKCDReasonerTest {
     val o = TestOntologies.ontology(manager, "http://ex.org/o", null, Seq(), "Import(<http://ex.org/diff>)",
       "Import(<http://ex.org/mult>)")
     val error = creationError(o)
-    assertTrue(error, error.contains("QDiff in http://ex.org/diff, QMult in http://ex.org/mult"))
+    assertTrue(error.contains("QDiff in http://ex.org/diff, QMult in http://ex.org/mult"), error)
     val own = TestOntologies.ontology(manager, "http://ex.org/own", "QDiff", Seq("C0" -> ":x = 5", "C1" -> ":x > 1"),
       "Import(<http://ex.org/diff>)", "Import(<http://ex.org/mult>)", "SubClassOf(:A :C0)")
     withReasoner(own) { reasoner => assertTrue(reasoner.isEntailed(subClassOf("A", "C1"))) }
@@ -240,32 +240,33 @@ class ELKCDReasonerTest {
     addConcreteDomain(imported, IRI.create(TestOntologies.NS + "QDiff"))
     val o = TestOntologies.ontology(manager, "http://ex.org/o", null, Seq(), "Import(<http://ex.org/imported>)")
     val error = creationError(o)
-    assertTrue(error, error.contains("the imported ontology http://ex.org/imported has to be a string"))
+    assertTrue(error.contains("the imported ontology http://ex.org/imported has to be a string"), error)
   }
 
   @Test def unsatisfiableConjunctionNotInOntology(): Unit = withReasoner(ontology("QDiff", contradicting)) {
-    reasoner => assertFalse("C0 and C1 should be unsatisfiable", reasoner.isSatisfiable(and("C0", "C1")))
+    reasoner => assertFalse(reasoner.isSatisfiable(and("C0", "C1")), "C0 and C1 should be unsatisfiable")
   }
 
   @Test def subsumptionOfConjunctionNotInOntology(): Unit = withReasoner(ontology("QDiff",
     Seq("C0" -> ":x + 1 = :y", "C1" -> ":x = 0", "C2" -> ":y = 1"))) { reasoner =>
-    assertTrue("C0 and C1 should be subsumed by C2",
-      reasoner.isEntailed(factory.getOWLSubClassOfAxiom(and("C0", "C1"), cls("C2"))))
+    assertTrue(reasoner.isEntailed(factory.getOWLSubClassOfAxiom(and("C0", "C1"), cls("C2"))),
+      "C0 and C1 should be subsumed by C2")
   }
 
   private val r = factory.getOWLObjectProperty(IRI.create(TestOntologies.NS + "r"))
 
   @Test def unsatisfiableNestedExpressionNotInOntology(): Unit = withReasoner(ontology("QDiff", contradicting)) {
-    reasoner => assertFalse("r some (C0 and C1) should be unsatisfiable",
-      reasoner.isSatisfiable(factory.getOWLObjectSomeValuesFrom(r, and("C0", "C1"))))
+    reasoner => assertFalse(reasoner.isSatisfiable(factory.getOWLObjectSomeValuesFrom(r, and("C0", "C1"))),
+      "r some (C0 and C1) should be unsatisfiable")
   }
 
   /** the subsumption needs C0 and C1 ⊑ C2 from the concrete domain, then the axiom about r some C2 */
   @Test def nestedSubsumptionNotInOntology(): Unit = withReasoner(ontology("QDiff",
     Seq("C0" -> ":x + 1 = :y", "C1" -> ":x = 0", "C2" -> ":y = 1"),
     "SubClassOf(ObjectSomeValuesFrom(:r :C2) :D)")) { reasoner =>
-    assertTrue("r some (C0 and C1) should be subsumed by D", reasoner.isEntailed(
-      factory.getOWLSubClassOfAxiom(factory.getOWLObjectSomeValuesFrom(r, and("C0", "C1")), cls("D"))))
+    assertTrue(reasoner.isEntailed(
+      factory.getOWLSubClassOfAxiom(factory.getOWLObjectSomeValuesFrom(r, and("C0", "C1")), cls("D"))),
+      "r some (C0 and C1) should be subsumed by D")
   }
 
   /**
@@ -280,13 +281,13 @@ class ELKCDReasonerTest {
     Seq("C0" -> ":x = 0", "C1" -> ":x > -1"), "SubClassOf(ObjectIntersectionOf(:A :C1) :D)")) { reasoner =>
     val superClasses = reasoner.getSuperClasses(and("A", "C0"), false)
     for (name <- Seq("A", "C0", "C1", "D"))
-      assertTrue(name + " should be a superclass of A and C0", superClasses.containsEntity(cls(name)))
+      assertTrue(superClasses.containsEntity(cls(name)), name + " should be a superclass of A and C0")
   }
 
   /** C0 and C1 occur only in their constraint annotations, not in any logical axiom */
   @Test def constraintClassesAreClassified(): Unit = withReasoner(ontology("QMult",
     Seq("C0" -> ":x = 5", "C1" -> ":x < 6"))) { reasoner =>
-    assertTrue("C1 should be a superclass of C0", reasoner.getSuperClasses(cls("C0"), false).containsEntity(cls("C1")))
+    assertTrue(reasoner.getSuperClasses(cls("C0"), false).containsEntity(cls("C1")), "C1 should be a superclass of C0")
   }
 
   @Test def constraintsOfImportedOntologiesAreUsed(): Unit = {
@@ -325,13 +326,13 @@ class ELKCDReasonerTest {
         reasoner.flush()
         fail("the wrong constraint should be reported")
       } catch {
-        case e: ParsingException => assertTrue(e.getMessage, e.getMessage.contains(":x = five"))
+        case e: ParsingException => assertTrue(e.getMessage.contains(":x = five"), e.getMessage)
       }
-      assertTrue("the reasoner should still answer", reasoner.isSatisfiable(cls("A")))
+      assertTrue(reasoner.isSatisfiable(cls("A")), "the reasoner should still answer")
       manager.removeAxiom(o, wrong)
       manager.addAxiom(o, subClassOf("A", "C1"))
       reasoner.flush()
-      assertFalse("the corrected ontology should be used", reasoner.isSatisfiable(cls("A")))
+      assertFalse(reasoner.isSatisfiable(cls("A")), "the corrected ontology should be used")
     } finally reasoner.dispose()
   }
 
@@ -360,6 +361,6 @@ class ELKCDReasonerTest {
   @Test def assertedAxiomsAreNotRecorded(): Unit = withReasoner(ontology("QMult",
     Seq("C0" -> ":x = 5", "C1" -> ":x < 6"), "SubClassOf(:C0 :C1)")) { reasoner =>
     assertTrue(reasoner.isEntailed(subClassOf("C0", "C1")))
-    assertTrue("C0 ⊑ C1 is asserted, not added", concreteDomainAxioms(reasoner).isEmpty)
+    assertTrue(concreteDomainAxioms(reasoner).isEmpty, "C0 ⊑ C1 is asserted, not added")
   }
 }

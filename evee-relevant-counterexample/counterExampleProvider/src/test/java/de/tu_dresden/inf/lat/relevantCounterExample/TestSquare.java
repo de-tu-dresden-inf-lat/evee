@@ -1,15 +1,15 @@
 package de.tu_dresden.inf.lat.relevantCounterExample;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 
 import java.util.Objects;
 import java.util.Set;
 
 import de.tu_dresden.inf.lat.counterExample.RedundancyRefiner;
 import de.tu_dresden.inf.lat.evee.general.data.exceptions.ModelGenerationException;
-import org.junit.BeforeClass;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
 import org.semanticweb.elk.owlapi.ElkReasoner;
 import org.semanticweb.elk.owlapi.ElkReasonerFactory;
 import org.semanticweb.owlapi.apibinding.OWLManager;
@@ -27,7 +27,7 @@ public class TestSquare {
 
 	private static OWLOntology square1, square2;
 
-	@BeforeClass
+	@BeforeAll
 	public static void init() throws OWLOntologyCreationException {
 		manager = OWLManager.createOWLOntologyManager();
 		factory = manager.getOWLDataFactory();

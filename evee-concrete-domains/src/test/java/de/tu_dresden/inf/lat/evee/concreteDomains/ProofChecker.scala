@@ -2,7 +2,7 @@ package de.tu_dresden.inf.lat.evee.concreteDomains
 
 import de.tu_dresden.inf.lat.evee.proofs.interfaces.{IInference, IProof}
 import de.tu_dresden.inf.lat.evee.proofs.tools.ProofTools
-import org.junit.Assert.assertTrue
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.semanticweb.owlapi.reasoner.InconsistentOntologyException
 import org.semanticweb.owlapi.model.parameters.{AxiomAnnotations, Imports}
 import org.semanticweb.owlapi.model.{OWLAxiom, OWLClass, OWLClassExpression, OWLOntology, OWLSubClassOfAxiom}
@@ -37,7 +37,7 @@ class ProofChecker[T](goal: T, isAsserted: T => Boolean, isSound: IInference[T] 
 
   def assertCorrect(proof: IProof[T]): Unit = {
     val found = problems(proof)
-    assertTrue("the proof is not correct:\n" + found.mkString("\n") + "\nproof:\n" + proof, found.isEmpty)
+    assertTrue(found.isEmpty, "the proof is not correct:\n" + found.mkString("\n") + "\nproof:\n" + proof)
   }
 
   /**

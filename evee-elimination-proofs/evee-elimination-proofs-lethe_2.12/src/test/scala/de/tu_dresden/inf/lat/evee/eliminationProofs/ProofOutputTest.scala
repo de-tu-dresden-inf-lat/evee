@@ -6,14 +6,13 @@ import de.tu_dresden.inf.lat.dltools.ALCHTBoxFilter
 import de.tu_dresden.inf.lat.evee.eliminationProofs.ForgettingBasedProofGenerator
 import de.tu_dresden.inf.lat.evee.general.tools.OWLOntologyFilterTool
 import de.tu_dresden.inf.lat.evee.proofs.json.{JsonProofParser, JsonProofWriter}
-import org.junit.Test
-import org.junit.Assert.assertEquals
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.Assertions.assertEquals
 import org.semanticweb.owlapi.apibinding.OWLManager
 import org.semanticweb.owlapi.model.{IRI, OWLAxiom}
 import uk.ac.man.cs.lethe.internal.dl.filters.OWLOntologyFilters
-import org.scalatest.junit.JUnitSuite
 
-class ProofOutputTest extends JUnitSuite {
+class ProofOutputTest {
 
   @Test
   def testProofOutput(): Unit = {

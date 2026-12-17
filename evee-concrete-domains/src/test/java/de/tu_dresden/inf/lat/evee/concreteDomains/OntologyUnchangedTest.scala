@@ -5,8 +5,8 @@ import de.tu_dresden.inf.lat.evee.concreteDomains.TestOntologies.{load, ontology
 import de.tu_dresden.inf.lat.evee.concreteDomains.elkCD.ELKCDReasoner
 import de.tu_dresden.inf.lat.evee.concreteDomains.owlApi.{ConstraintSizeWeightedTreeSizeMeasure, OWLCDProofGenerator, OWLCDReasonerFactory}
 import de.tu_dresden.inf.lat.evee.proofs.proofGenerators.MinimalTreeProofGenerator
-import org.junit.Assert.{assertEquals, assertFalse, assertTrue}
-import org.junit.Test
+import org.junit.jupiter.api.Assertions.{assertEquals, assertFalse, assertTrue}
+import org.junit.jupiter.api.Test
 import org.semanticweb.owlapi.apibinding.OWLManager
 import org.semanticweb.owlapi.model._
 import org.semanticweb.owlapi.reasoner.InferenceType
@@ -41,7 +41,7 @@ class OntologyUnchangedTest {
     val reasoner = new OWLCDReasonerFactory().createReasoner(o).asInstanceOf[ELKCDReasoner[CDConstraint]]
     try {
       reasoner.precomputeInferences(InferenceType.CLASS_HIERARCHY)
-      assertTrue(goal + " should be entailed", reasoner.isEntailed(goal))
+      assertTrue(reasoner.isEntailed(goal), goal + " should be entailed")
       val r = factory.getOWLObjectProperty(IRI.create(TestOntologies.NS + "r"))
       assertTrue(reasoner.isSatisfiable(factory.getOWLObjectSomeValuesFrom(r,
         factory.getOWLObjectIntersectionOf(goal.getSubClass, goal.getSuperClass))))

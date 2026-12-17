@@ -5,7 +5,7 @@ import de.tu_dresden.inf.lat.evee.eliminationProofs.minimal.SymbolMinimalForgett
 import de.tu_dresden.inf.lat.dltools.ALCHTBoxFilter
 import de.tu_dresden.inf.lat.evee.eliminationProofs.{ProofFormatter, ProofGraphVisualiser}
 import de.tu_dresden.inf.lat.evee.general.tools.OWLOntologyFilterTool
-import org.junit.Test
+import org.junit.jupiter.api.Test
 import org.semanticweb.owlapi.apibinding.OWLManager
 import org.semanticweb.owlapi.model.IRI
 

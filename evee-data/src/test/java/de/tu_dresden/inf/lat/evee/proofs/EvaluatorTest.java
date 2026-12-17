@@ -4,12 +4,12 @@ import de.tu_dresden.inf.lat.evee.proofs.interfaces.IProof;
 import de.tu_dresden.inf.lat.evee.proofs.json.JsonProofParser;
 import de.tu_dresden.inf.lat.evee.proofs.tools.evaluators.AggregateProofEvaluator;
 import de.tu_dresden.inf.lat.evee.proofs.tools.evaluators.inferences.JustificationComplexityEvaluator;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 import org.semanticweb.owlapi.model.OWLAxiom;
 
 import java.io.File;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
  * @author Stefan Borgwardt

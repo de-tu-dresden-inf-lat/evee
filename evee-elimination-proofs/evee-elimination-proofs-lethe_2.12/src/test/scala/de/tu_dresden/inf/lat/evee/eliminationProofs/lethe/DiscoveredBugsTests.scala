@@ -1,6 +1,6 @@
 package scala.de.tu_dresden.inf.lat.evee.eliminationProofs.lethe
 
-import org.junit.Test
+import org.junit.jupiter.api.Test
 import org.semanticweb.owlapi.apibinding.OWLManager
 import org.semanticweb.owlapi.model.IRI
 import de.tu_dresden.inf.lat.evee.eliminationProofs.{LetheBasedHeuristicProofGenerator, LetheBasedSymbolMinimalProofGenerator, LetheBasedWeightedSizeMinimalProofGenerator}

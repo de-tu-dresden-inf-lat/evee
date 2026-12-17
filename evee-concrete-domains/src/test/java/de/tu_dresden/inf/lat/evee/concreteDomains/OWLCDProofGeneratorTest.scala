@@ -11,8 +11,8 @@ import de.tu_dresden.inf.lat.evee.concreteDomains.multDomain.MultReasoner
 import de.tu_dresden.inf.lat.evee.concreteDomains.owlApi.{ConstraintSizeWeightedTreeSizeMeasure, OWLCDProofGenerator}
 import de.tu_dresden.inf.lat.evee.proofs.interfaces.IProof
 import de.tu_dresden.inf.lat.evee.proofs.proofGenerators.TreeProofGenerator
-import org.junit.Assert.{assertEquals, assertFalse, assertTrue}
-import org.junit.Test
+import org.junit.jupiter.api.Assertions.{assertEquals, assertFalse, assertTrue}
+import org.junit.jupiter.api.Test
 import org.semanticweb.owlapi.apibinding.OWLManager
 import org.semanticweb.owlapi.io.StringDocumentSource
 import org.semanticweb.owlapi.model.{IRI, OWLAxiom, OWLClass, OWLOntology}
@@ -67,7 +67,8 @@ class OWLCDProofGeneratorTest {
     }
     ProofChecker.forOWL(asserted, constraints, constraintReasoner(extended.concreteDomain), goal).assertCorrect(owlProof)
     for (inference <- owlProof.getInferences.asScala)
-      assertFalse("an axiom is derived from itself: " + inference, inference.getPremises.contains(inference.getConclusion))
+      assertFalse(inference.getPremises.contains(inference.getConclusion),
+        "an axiom is derived from itself: " + inference)
     TreeProofGenerator.getMinimalTreeSizeProof(owlProof)
   }
 
@@ -94,9 +95,10 @@ class OWLCDProofGeneratorTest {
     val constraintClasses = ExtendedOntologyParser.toExtendedOntology(o).constraintMap.keySet
     for (inputClassesAsConstraints <- Seq(true, false)) {
       val used = classes(assertCorrectProof(o, goal, inputClassesAsConstraints))
-      assertFalse(used.toString, used.exists(_.getIRI.toString.startsWith(CDAnnotationNames.NAMESPACE + "Aux")))
-      assertTrue(used.toString, used.exists(_.getIRI.toString.startsWith(OWLCDProofGenerator.CONSTRAINT_CLASS_NAMESPACE)))
-      assertEquals(used.toString, !inputClassesAsConstraints, used.exists(constraintClasses.contains))
+      assertFalse(used.exists(_.getIRI.toString.startsWith(CDAnnotationNames.NAMESPACE + "Aux")), used.toString)
+      assertTrue(used.exists(_.getIRI.toString.startsWith(OWLCDProofGenerator.CONSTRAINT_CLASS_NAMESPACE)),
+        used.toString)
+      assertEquals(!inputClassesAsConstraints, used.exists(constraintClasses.contains), used.toString)
     }
   }
 
@@ -105,9 +107,10 @@ class OWLCDProofGeneratorTest {
     val o = load("qlinear/coffee.ofn")
     val goal = factory.getOWLSubClassOfAxiom(owlClass(o, "Order"), owlClass(o, "Ristretto"))
     val withConstraints = assertCorrectProof(o, goal, inputClassesAsConstraints = true)
-    assertFalse(withConstraints.toString, withConstraints.getInferences.asScala.exists(_.getRuleName == "Same Constraint"))
+    assertFalse(withConstraints.getInferences.asScala.exists(_.getRuleName == "Same Constraint"),
+      withConstraints.toString)
     val withNames = assertCorrectProof(o, goal, inputClassesAsConstraints = false)
-    assertTrue(withNames.toString, withNames.getInferences.asScala.exists(_.getRuleName == "Same Constraint"))
+    assertTrue(withNames.getInferences.asScala.exists(_.getRuleName == "Same Constraint"), withNames.toString)
   }
 
   /** the classes of the goal keep their names, so that the proof still proves the goal */
@@ -116,8 +119,9 @@ class OWLCDProofGeneratorTest {
     val goal = factory.getOWLSubClassOfAxiom(cls("A"), cls("C1"))
     val minimal = assertCorrectProof(o, goal, inputClassesAsConstraints = true)
     assertEquals(goal, minimal.getFinalConclusion)
-    assertTrue(minimal.toString, minimal.getInferences.asScala.exists(i => i.getConclusion == goal &&
-      i.getRuleName == "Same Constraint" && i.getPremises.asScala == Seq(factory.getOWLSubClassOfAxiom(cls("A"), shown(":x > 1")))))
+    assertTrue(minimal.getInferences.asScala.exists(i => i.getConclusion == goal &&
+      i.getRuleName == "Same Constraint" && i.getPremises.asScala == Seq(factory.getOWLSubClassOfAxiom(cls("A"), shown(":x > 1")))),
+      minimal.toString)
   }
 
   /** a class with a constraint counts with the size of its constraint, also when it is shown by its constraint */

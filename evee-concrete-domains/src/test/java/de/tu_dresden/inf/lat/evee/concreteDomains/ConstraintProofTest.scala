@@ -5,8 +5,8 @@ import de.tu_dresden.inf.lat.evee.concreteDomains.linearDomain.{GaussianEliminat
 import de.tu_dresden.inf.lat.evee.concreteDomains.multDomain._
 import org.apache.commons.math3.fraction.BigFraction
 import de.tu_dresden.inf.lat.evee.proofs.proofGenerators.TreeProofGenerator
-import org.junit.Assert.{assertEquals, assertTrue}
-import org.junit.Test
+import org.junit.jupiter.api.Assertions.{assertEquals, assertTrue}
+import org.junit.jupiter.api.Test
 import org.semanticweb.owlapi.apibinding.OWLManager
 import org.semanticweb.owlapi.model.{IRI, OWLDataProperty}
 
@@ -39,7 +39,7 @@ class ConstraintProofTest {
     val proof = prover.getProof(goal)
     ProofChecker.forConstraints(new GaussianEliminationReasoner(), premises, goal).assertCorrect(proof)
     for (inference <- proof.getInferences.asScala if inference.getRuleName.startsWith(ImplicationTracker.RULE_PREFIX))
-      assertTrue("wrong factors: " + inference, LinearConstraintInferenceChecker.correctCDInference(inference))
+      assertTrue(LinearConstraintInferenceChecker.correctCDInference(inference), "wrong factors: " + inference)
   }
 
   private def fraction(n: Int) = new BigFraction(n)
@@ -150,14 +150,14 @@ class ConstraintProofTest {
     def entries(c: LinearConstraint) =
       c.lhs.toSeq.sortBy(_._1.getIRI.toString).map(_._2).filterNot(_ == BigFraction.ZERO) :+ c.rhs
     for (c <- constraints -- premises - goal; values = entries(c).filterNot(_ == BigFraction.ZERO)) {
-      assertTrue("not integer: " + c, values.forall(_.getDenominator == java.math.BigInteger.ONE))
-      assertEquals("common divisor: " + c, java.math.BigInteger.ONE,
-        values.map(_.getNumerator).foldLeft(java.math.BigInteger.ZERO)(_ gcd _))
-      assertTrue("negative first coefficient: " + c, values.head.compareTo(BigFraction.ZERO) > 0)
+      assertTrue(values.forall(_.getDenominator == java.math.BigInteger.ONE), "not integer: " + c)
+      assertEquals(java.math.BigInteger.ONE,
+        values.map(_.getNumerator).foldLeft(java.math.BigInteger.ZERO)(_ gcd _), "common divisor: " + c)
+      assertTrue(values.head.compareTo(BigFraction.ZERO) > 0, "negative first coefficient: " + c)
     }
     val byMultiple = constraints.groupBy(c => entries(c).map(_.divide(entries(c).find(_ != BigFraction.ZERO).get)))
     for ((_, scalings) <- byMultiple)
-      assertEquals("in different scalings: " + scalings, 1, scalings.size)
+      assertEquals(1, scalings.size, "in different scalings: " + scalings)
   }
 
   @Test def linearIntegerForm(): Unit = {
@@ -221,7 +221,7 @@ class ConstraintProofTest {
         val steps = diffProof(order, DiffContradiction, maxVariablesForAllPaths)
         val step = new de.tu_dresden.inf.lat.evee.proofs.data.Inference[DiffConstraint](DiffEqual(z, fraction(4)),
           DiffRules.RULE_PROPAGATE_EQUAL, List[DiffConstraint](DiffEqual(y, fraction(2)), DiffSum(y, fraction(2), z)).asJava)
-        assertTrue(names + ", " + maxVariablesForAllPaths + ": " + steps, steps.contains(step.toString))
+        assertTrue(steps.contains(step.toString), names + ", " + maxVariablesForAllPaths + ": " + steps)
       }
     }
 
@@ -230,7 +230,7 @@ class ConstraintProofTest {
     val premises = Seq(DiffSum(x, fraction(1), y), DiffSum(y, fraction(1), z), DiffSum(x, fraction(3), z))
     val complete = diffProof(premises, DiffContradiction, 0)
     val allPaths = diffProof(premises, DiffContradiction, 3)
-    assertTrue((complete -- allPaths).toString, complete.subsetOf(allPaths))
+    assertTrue(complete.subsetOf(allPaths), (complete -- allPaths).toString)
     assertTrue(allPaths.size > complete.size)
   }
 
@@ -256,7 +256,7 @@ class ConstraintProofTest {
         val steps = multProof(order, MultContradiction, maxVariablesForAllPaths)
         val step = new de.tu_dresden.inf.lat.evee.proofs.data.Inference[MultConstraint](MultEqual(z, fraction(4)),
           MultRules.RULE_PROPAGATE_EQUAL, List[MultConstraint](MultEqual(y, fraction(2)), Multiplication(y, fraction(2), z)).asJava)
-        assertTrue(names + ", " + maxVariablesForAllPaths + ": " + steps, steps.contains(step.toString))
+        assertTrue(steps.contains(step.toString), names + ", " + maxVariablesForAllPaths + ": " + steps)
       }
     }
 
@@ -266,17 +266,17 @@ class ConstraintProofTest {
    */
   @Test def multDifferentFactors(): Unit = {
     val premises = Seq(Multiplication(x, fraction(2), y), Multiplication(y, fraction(2), z), Multiplication(x, fraction(3), z))
-    assertTrue("the premises should be consistent", new MultReasoner().consistent(premises))
+    assertTrue(new MultReasoner().consistent(premises), "the premises should be consistent")
     val complete = multProof(premises, MultEqual(x, fraction(0)), 0)
     val allPaths = multProof(premises, MultEqual(x, fraction(0)), 3)
-    assertTrue((complete -- allPaths).toString, complete.subsetOf(allPaths))
+    assertTrue(complete.subsetOf(allPaths), (complete -- allPaths).toString)
     assertTrue(allPaths.size > complete.size)
   }
 
   /** the proofs of the simple and the complete network, and of all paths; not from ⊥ unless that is the goal */
   private def assertMultProofs(premises: Seq[MultConstraint], goal: MultConstraint): Unit = {
     if (goal != MultContradiction)
-      assertTrue("the premises should be consistent", new MultReasoner().consistent(premises))
+      assertTrue(new MultReasoner().consistent(premises), "the premises should be consistent")
     assertMultProof(premises, goal)
     multProof(premises, goal, 0)
     multProof(premises, goal, 3)
